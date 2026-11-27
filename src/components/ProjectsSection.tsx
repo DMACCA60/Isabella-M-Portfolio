@@ -2,7 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { 
   Layers, Info, Play, RefreshCw, Sliders, Check, MapPin, ShieldAlert, Award, Map as MapIcon, 
   Compass, Terminal, Eye, FileText, ChevronRight, Wind, AlertTriangle, Activity,
-  Maximize2, X, Database, Cpu, Table, Plus, TrendingUp, Shield
+  Maximize2, X, Database, Cpu, Table, Plus, TrendingUp, Shield, ExternalLink
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { PROJECTS } from '../data';
@@ -213,7 +213,7 @@ export default function ProjectsSection() {
       <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12">
         
         {/* Section Header */}
-        <div className="max-w-3xl mb-16">
+        <div className="max-w-3xl mb-10">
           <div className="flex items-center gap-2 mb-4 text-[#4a6b5d] font-semibold text-xs tracking-wider uppercase animate-fade-in">
             <Layers className="w-4 h-4 text-[#bda373]" />
             GIS Portfolio Strategy Deliverables
@@ -224,6 +224,45 @@ export default function ProjectsSection() {
           <p className="text-[#1b2421]/75 leading-relaxed">
             Hiring managers are invited to explore the interactive geospatial simulations below, representing Isabella McInnes's actual coursework and placement portfolio. These models showcase advanced environmental due diligence, coastal photogrammetry, and Excel/Python AI script automation.
           </p>
+        </div>
+
+        {/* Dissertation Summary Poster Thumbnail Card */}
+        <div className="mb-8">
+          <a
+            href="/assets/aistudio/AN_ASSESSMENT_OF_WINTER_STORM_DAMAGE_AT_TELSCOMBE_CLIFFS_Poster_6b857e2f.pdf"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="group inline-flex flex-col sm:flex-row items-start sm:items-center gap-5 p-4 pr-6 bg-[#fcfbf9] hover:bg-white rounded-2xl border border-[#2a473d]/15 hover:border-[#2a473d]/35 shadow-sm hover:shadow-md transition-all duration-200 max-w-2xl w-full sm:w-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2a473d]"
+          >
+            <div className="relative w-24 sm:w-28 aspect-[1/1.414] shrink-0 rounded-lg overflow-hidden border border-[#2a473d]/15 bg-[#e6e3dd]/40 shadow-sm">
+              <img
+                src="/assets/aistudio/dissertation_poster_thumb.jpg"
+                alt="Thumbnail of An Assessment of Winter Storm Damage at Telscombe Cliffs Dissertation Poster"
+                referrerPolicy="no-referrer"
+                className="w-full h-full object-cover object-top transition-transform duration-300 group-hover:scale-105"
+              />
+              <div className="absolute inset-0 bg-[#1b2421]/0 group-hover:bg-[#1b2421]/10 transition-colors duration-200" />
+            </div>
+
+            <div className="flex-1 min-w-0 space-y-1.5">
+              <div className="flex items-center gap-2 text-[#1b2421] group-hover:text-[#2a473d] transition-colors">
+                <span className="font-display font-bold text-lg sm:text-xl leading-snug">
+                  View Dissertation Summary Poster
+                </span>
+                <ExternalLink className="w-4 h-4 text-[#bda373] shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              </div>
+              <p className="text-xs sm:text-sm text-[#1b2421]/75 leading-relaxed">
+                An Assessment of Winter Storm Damage at Telscombe Cliffs Using UAV-SfM Photogrammetry
+              </p>
+              <div className="flex items-center gap-2 text-xs text-[#4a6b5d] font-medium pt-0.5">
+                <span>BSc Geography</span>
+                <span aria-hidden="true">·</span>
+                <span>PDF Poster</span>
+                <span aria-hidden="true">·</span>
+                <span>Opens in new window</span>
+              </div>
+            </div>
+          </a>
         </div>
 
         {/* Category Filters */}
