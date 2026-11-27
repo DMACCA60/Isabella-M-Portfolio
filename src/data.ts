@@ -8,7 +8,7 @@ export const CV_PROFILE = {
   phone: "07711864843",
   location: "Oxford / Reading (Willing to relocate)",
   linkedIn: "linkedin.com/in/isabella-mcinnes",
-  summary: "I'm a Geography Graduate & GIS Specialist passionate about environmental mapping and spatial data analysis, with proven commercial experience delivering Residential Agricultural Land Reports (RALR) within a consultancy environment, identifying environmental liabilities and flood zone designations. Highly skilled in processing Unmanned Aerial Vehicle-Structure from Motion (UAV-SfM) photogrammetry, building Digital Elevation Models (DEMs), and applying statistical modelling to understand climate resilience and geomorphic risk. I am currently seeking a graduate role where I can apply these skills to real-world environmental challenges."
+  summary: "I’m a First-Class Geography graduate specialising in GIS, environmental risk mapping, and spatial analysis. During my placement at Landmark Information Group, I produced Residential Agricultural Land Reports (RALRs) to flag flood zones and environmental liabilities for property transactions. Alongside due diligence work, I process remote sensing data, build Digital Elevation Models, and use Python and statistical analysis to model coastal erosion and geomorphic risk. I’m currently looking for a graduate GIS or environmental consultancy role."
 };
 
 export const PROJECTS: Project[] = [

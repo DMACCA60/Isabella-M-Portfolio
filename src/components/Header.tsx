@@ -35,8 +35,8 @@ export default function Header({ onExploreProjects }: HeaderProps) {
           </div>
 
           <h1 className="text-4xl sm:text-5xl lg:text-6xl font-display font-bold tracking-tight leading-[1.1] text-[#1b2421] mb-6">
-            Bridging Physical Geography <br className="hidden sm:inline" />
-            &amp; <span className="text-[#2a473d]">Geospatial Analysis</span>
+            Graduate GIS Analyst <br className="hidden sm:inline" />
+            &amp; <span className="text-[#2a473d]">Environmental Consultant</span>
           </h1>
 
           <p className="font-display font-medium text-lg sm:text-xl text-[#4a6b5d] mb-5">
