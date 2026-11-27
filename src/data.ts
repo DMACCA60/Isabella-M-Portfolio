@@ -1,4 +1,4 @@
-import { Project, SkillCategory, EducationEntry, ExperienceEntry, TargetCompany } from './types';
+import { Project, SkillCategory, EducationEntry, ExperienceEntry } from './types';
 
 export const CV_PROFILE = {
   name: "Isabella McInnes",
@@ -153,58 +153,6 @@ export const EXPERIENCE: ExperienceEntry[] = [
       "Resolved high-pressure customer conflicts, receiving multiple recommendations for professional service.",
       "Trained in emergency protocols, including natural disaster response and fire safety management."
     ]
-  }
-];
-
-export const TARGET_COMPANIES: TargetCompany[] = [
-  {
-    name: "Ecology by Design",
-    type: "Environmental",
-    location: "Chalgrove, Oxford",
-    description: "A well-regarded ecological consultancy specializing in biodiversity net gain (BNG) and habitat mapping.",
-    alignment: "Perfect fit for spatial mapping support in biodiversity net gain (BNG) assessments and habitat modeling using QGIS, aligning with Isabella's Landmark experience."
-  },
-  {
-    name: "Zephyr Environmental Ltd",
-    type: "Environmental",
-    location: "Summertown, Oxford",
-    description: "An environmental consultancy focused on environmental impact assessments and spatial data analysis.",
-    alignment: "Leverages Isabella's strong understanding of environmental due diligence, flood risk modeling, and advanced spatial statistics to compile high-quality environmental statements."
-  },
-  {
-    name: "Windrush Ecology",
-    type: "Environmental",
-    location: "Wallingford, near Reading/Oxford",
-    description: "A leading ecology-focused firm that utilizes environmental mapping as a core tool to assess constraints.",
-    alignment: "Directly matches Isabella's ability to map environmental constraints and due diligence indicators, using Ordnance Survey integration to outline ecological habitats and barriers."
-  },
-  {
-    name: "ET Planning",
-    type: "Planning",
-    location: "Oxford",
-    description: "Town planning consultants who frequently require visual constraint mapping (flood risk, heritage sites, etc.) for planning applications.",
-    alignment: "Matches Isabella's experience in mapping flood zones and historic landmarks to support planning consent and overcome objections with visual geographical evidence."
-  },
-  {
-    name: "John Phillips Planning Consultancy (JPPC)",
-    type: "Planning",
-    location: "Oxford",
-    description: "A prominent planning firm where geospatial data presentation is key to overcoming planning objections and detailing site suitability.",
-    alignment: "Perfect for Isabella's QGIS capabilities, helping developers visualize land restrictions and property transaction viability with detailed maps."
-  },
-  {
-    name: "Mark Doodes Planning",
-    type: "Planning",
-    location: "Faringdon, near Oxford/Reading",
-    description: "Focuses on rural and urban town planning, relying heavily on environmental constraints analysis.",
-    alignment: "Isabella's direct experience creating Residential Agricultural Land Reports (RALRs) and assessing UK planning frameworks is highly applicable here for rural land subdivisions."
-  },
-  {
-    name: "Fuller Long Planning Consultants",
-    type: "Planning",
-    location: "Oxford",
-    description: "A multi-disciplinary planning and heritage consultancy requiring mapping to demonstrate development impacts on the surrounding environment.",
-    alignment: "Enables Isabella to apply her remote sensing, terrain modeling, and spatial mask analysis to demonstrate physical and historical constraints visually to councils and clients."
   }
 ];
 

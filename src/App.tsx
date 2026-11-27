@@ -3,7 +3,6 @@ import Navigation from './components/Navigation';
 import Header from './components/Header';
 import ProjectsSection from './components/ProjectsSection';
 import ResumeSection from './components/ResumeSection';
-import SpeculativeLetter from './components/SpeculativeLetter';
 import Footer from './components/Footer';
 import ContactModal from './components/ContactModal';
 
@@ -23,7 +22,7 @@ export default function App() {
 
   useEffect(() => {
     const handleScroll = () => {
-      const sections = ['overview', 'projects', 'resume', 'speculative-kit'];
+      const sections = ['overview', 'projects', 'resume'];
       const scrollPosition = window.scrollY + window.innerHeight / 3;
 
       for (const section of sections) {
@@ -71,9 +70,6 @@ export default function App() {
 
         {/* Detailed Printable Resume / CV Section */}
         <ResumeSection />
-
-        {/* Speculative Proposal Matching Assistant Section */}
-        <SpeculativeLetter />
 
       </main>
 

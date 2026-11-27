@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Menu, X, Map, Globe, FileText, Compass, Mail } from 'lucide-react';
+import { Menu, X, Map, Globe, FileText, Mail } from 'lucide-react';
 
 interface NavigationProps {
   activeSection: string;
@@ -23,7 +23,6 @@ export default function Navigation({ activeSection, setActiveSection, onOpenCont
     { id: 'overview', label: 'Overview', icon: Globe },
     { id: 'projects', label: 'GIS Projects', icon: Map },
     { id: 'resume', label: 'Curriculum Vitae', icon: FileText },
-    { id: 'speculative-kit', label: 'Speculative Kit', icon: Compass },
   ];
 
   const scrollToSection = (id: string) => {

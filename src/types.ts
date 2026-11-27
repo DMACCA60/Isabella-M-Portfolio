@@ -39,11 +39,3 @@ export interface ExperienceEntry {
   points: string[];
   isPlacement?: boolean;
 }
-
-export interface TargetCompany {
-  name: string;
-  type: 'Environmental' | 'Planning';
-  location: string;
-  description: string;
-  alignment: string;
-}
