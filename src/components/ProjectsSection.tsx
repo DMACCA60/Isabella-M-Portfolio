@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { 
   Layers, Info, Play, RefreshCw, Sliders, Check, MapPin, ShieldAlert, Award, Map as MapIcon, 
   Compass, Terminal, Eye, FileText, ChevronRight, Wind, AlertTriangle, Activity,
@@ -32,7 +32,42 @@ const PROJECT_CATEGORIES: Record<string, string[]> = {
 export default function ProjectsSection() {
   const [activeTab, setActiveTab] = useState<string>("commercial-app");
   const [zoomedProject, setZoomedProject] = useState<string | null>(null);
+  const [isGifModalOpen, setIsGifModalOpen] = useState<boolean>(false);
+  const [hasPlayedMainGif, setHasPlayedMainGif] = useState<boolean>(false);
+  const [gifModalRunId, setGifModalRunId] = useState<number>(0);
+  const mainGifButtonRef = useRef<HTMLButtonElement | null>(null);
   const [selectedCategory, setSelectedCategory] = useState<string>("All");
+
+  useEffect(() => {
+    if (hasPlayedMainGif) return;
+    const node = mainGifButtonRef.current;
+    if (!node || typeof IntersectionObserver === 'undefined') {
+      setHasPlayedMainGif(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setHasPlayedMainGif(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.25 }
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [hasPlayedMainGif]);
+
+  useEffect(() => {
+    if (!isGifModalOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setIsGifModalOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isGifModalOpen]);
 
   const filteredProjects = useMemo(() => {
     return PROJECTS.filter(p => selectedCategory === "All" || PROJECT_CATEGORIES[p.id]?.includes(selectedCategory));
@@ -226,13 +261,13 @@ export default function ProjectsSection() {
           </p>
         </div>
 
-        {/* Dissertation Summary Poster Thumbnail Card */}
-        <div className="mb-8">
+        {/* Dissertation Summary Poster & Cliff Erosion Animation Cards */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-8">
           <a
             href="/assets/aistudio/AN_ASSESSMENT_OF_WINTER_STORM_DAMAGE_AT_TELSCOMBE_CLIFFS_Poster_6b857e2f.pdf"
             target="_blank"
             rel="noopener noreferrer"
-            className="group inline-flex flex-col sm:flex-row items-start sm:items-center gap-5 p-4 pr-6 bg-[#fcfbf9] hover:bg-white rounded-2xl border border-[#2a473d]/15 hover:border-[#2a473d]/35 shadow-sm hover:shadow-md transition-all duration-200 max-w-2xl w-full sm:w-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2a473d]"
+            className="group flex flex-col sm:flex-row items-start sm:items-center gap-5 p-4 pr-6 bg-[#fcfbf9] hover:bg-white rounded-2xl border border-[#2a473d]/15 hover:border-[#2a473d]/35 shadow-sm hover:shadow-md transition-all duration-200 w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2a473d]"
           >
             <div className="relative w-24 sm:w-28 aspect-[1/1.414] shrink-0 rounded-lg overflow-hidden border border-[#2a473d]/15 bg-[#e6e3dd]/40 shadow-sm">
               <img
@@ -263,6 +298,51 @@ export default function ProjectsSection() {
               </div>
             </div>
           </a>
+
+          <button
+            ref={mainGifButtonRef}
+            type="button"
+            onClick={() => {
+              setGifModalRunId(Date.now());
+              setIsGifModalOpen(true);
+            }}
+            className="group flex flex-col sm:flex-row items-start sm:items-center gap-5 p-4 pr-6 bg-[#fcfbf9] hover:bg-white rounded-2xl border border-[#2a473d]/15 hover:border-[#2a473d]/35 shadow-sm hover:shadow-md transition-all duration-200 w-full text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2a473d]"
+          >
+            <div className="relative w-full sm:w-44 aspect-video shrink-0 rounded-lg overflow-hidden border border-[#2a473d]/15 bg-[#e6e3dd]/40 shadow-sm">
+              <img
+                src={
+                  hasPlayedMainGif
+                    ? "/assets/aistudio/map_transition_once.gif?view=main"
+                    : "/assets/aistudio/map_transition_first_frame.jpg"
+                }
+                alt="Animated map transition to Telscombe Cliffs coastal erosion"
+                referrerPolicy="no-referrer"
+                className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+              />
+              <div className="absolute inset-0 bg-[#1b2421]/0 group-hover:bg-[#1b2421]/15 transition-colors duration-200 flex items-center justify-center">
+                <span className="opacity-0 group-hover:opacity-100 transition-opacity duration-200 bg-[#1b2421]/75 text-[#fcfbf9] p-2 rounded-full">
+                  <Maximize2 className="w-4 h-4" />
+                </span>
+              </div>
+            </div>
+
+            <div className="flex-1 min-w-0 space-y-1.5">
+              <div className="flex items-center gap-2 text-[#1b2421] group-hover:text-[#2a473d] transition-colors">
+                <span className="font-display font-bold text-lg sm:text-xl leading-snug">
+                  Cliff Erosion Map for December-January
+                </span>
+                <Maximize2 className="w-4 h-4 text-[#bda373] shrink-0 transition-transform duration-200 group-hover:scale-110" />
+              </div>
+              <p className="text-xs sm:text-sm text-[#1b2421]/75 leading-relaxed">
+                Animated Winter Storm erosion at Telscombe Cliffs using ESRI ArcGIS
+              </p>
+              <div className="flex items-center gap-2 text-xs text-[#4a6b5d] font-medium pt-0.5">
+                <span>Animated Visual</span>
+                <span aria-hidden="true">·</span>
+                <span>Click to enlarge</span>
+              </div>
+            </div>
+          </button>
         </div>
 
         {/* Category Filters */}
@@ -1741,6 +1821,80 @@ export default function ProjectsSection() {
                 </button>
               </div>
 
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Enlarged Cliff Erosion Animated GIF Lightbox */}
+      <AnimatePresence>
+        {isGifModalOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.18 }}
+            onClick={() => setIsGifModalOpen(false)}
+            className="fixed inset-0 z-[100] bg-[#1b2421]/80 backdrop-blur-sm flex items-center justify-center p-4 sm:p-8"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Cliff Erosion Map for December-January"
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.96 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.96 }}
+              transition={{ duration: 0.2 }}
+              onClick={(e) => e.stopPropagation()}
+              className="bg-[#fcfbf9] rounded-2xl border border-[#2a473d]/20 shadow-2xl max-w-5xl w-full overflow-hidden flex flex-col max-h-[92vh]"
+            >
+              <div className="flex items-center justify-between gap-4 px-5 py-4 border-b border-[#2a473d]/10 bg-white">
+                <div className="min-w-0">
+                  <h3 className="font-display font-bold text-lg sm:text-xl text-[#1b2421] truncate">
+                    Cliff Erosion Map for December-January
+                  </h3>
+                  <p className="text-xs text-[#4a6b5d] font-medium">
+                    Telscombe Cliffs · UAV-SfM Photogrammetry Study
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setIsGifModalOpen(false)}
+                  aria-label="Close enlarged animation"
+                  className="p-2 rounded-lg text-[#4a6b5d] hover:text-[#1b2421] hover:bg-[#e6e3dd]/60 transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2a473d]"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              <div className="p-4 sm:p-6 bg-[#1b2421] flex items-center justify-center overflow-auto">
+                <img
+                  key={gifModalRunId}
+                  src={`/assets/aistudio/map_transition_once.gif?enlarge=${gifModalRunId}`}
+                  alt="Enlarged animated map transition to Telscombe Cliffs coastal erosion"
+                  referrerPolicy="no-referrer"
+                  className="max-h-[70vh] w-auto max-w-full rounded-lg object-contain shadow-lg"
+                />
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 bg-white border-t border-[#2a473d]/10 text-xs">
+                <a
+                  href="/assets/aistudio/AN_ASSESSMENT_OF_WINTER_STORM_DAMAGE_AT_TELSCOMBE_CLIFFS_Poster_6b857e2f.pdf"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 font-semibold text-[#2a473d] hover:text-[#1b2421] hover:underline whitespace-nowrap"
+                >
+                  <span>View Dissertation Summary Poster (PDF)</span>
+                  <ExternalLink className="w-3.5 h-3.5 text-[#bda373]" />
+                </a>
+                <button
+                  type="button"
+                  onClick={() => setIsGifModalOpen(false)}
+                  className="px-4 py-2 bg-[#2a473d] hover:bg-[#1b2421] text-[#fcfbf9] rounded-lg font-semibold transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  Close
+                </button>
+              </div>
             </motion.div>
           </motion.div>
         )}
