@@ -744,41 +744,20 @@ export default function ProjectsSection() {
                   </div>
                 </div>
 
-                {/* Simulated Elevation Cross-Section Map */}
-                <div className="relative bg-[#f5f2eb] border border-[#2a473d]/15 rounded-xl h-[170px] overflow-hidden p-3 flex flex-col justify-between">
-                  <span className="absolute top-2 left-2 bg-[#fcfbf9]/95 border border-[#2a473d]/10 px-2 py-0.5 rounded text-[8px] font-extrabold uppercase text-[#2a473d] z-20">
-                    Telscombe Cliffs Volumetric Elevation Profile
-                  </span>
-                  
-                  {/* Contour Cross-section representation */}
-                  <svg className="absolute inset-0 w-full h-full p-4" viewBox="0 0 400 150" preserveAspectRatio="none">
-                    {/* T1 DEM (Pre-Storm cliff line) */}
-                    <path d="M 0 110 L 150 110 Q 200 105 240 20 L 260 20 L 400 20" fill="none" stroke="#2a473d" strokeWidth="2.5" />
-                    
-                    {/* T2 DEM (Post-Storm collapsed line) */}
-                    <path d="M 0 110 L 150 110 Q 185 110 210 50 L 245 40 L 260 20 L 400 20" fill="none" stroke="#d97706" strokeWidth="2" strokeDasharray="3 2" />
-
-                    {/* Volumetric collapse fill (representing noise threshold subtraction) */}
-                    <polygon 
-                      points="150,110 200,105 240,20 260,20 245,40 210,50 185,110" 
-                      fill="rgba(217, 119, 6, 0.18)" 
+                {/* CloudCompare Telscombe Cliff Erosion Profile */}
+                <div className="bg-[#fcfbf9] border border-[#2a473d]/15 rounded-xl overflow-hidden shadow-sm">
+                  <div className="px-4 py-2.5 border-b border-[#2a473d]/10 flex items-center justify-between gap-2 bg-[#f5f2eb]/60">
+                    <span className="text-xs font-bold text-[#2a473d]">
+                      CloudCompare Telscombe Cliff Erosion Profile Sept-Feb
+                    </span>
+                  </div>
+                  <div className="p-2 bg-white">
+                    <img
+                      src="https://storage.googleapis.com/my-app-assets-legaldm/CloudCompare1CliffErosion.jpg"
+                      alt="CloudCompare Telscombe Cliff Erosion Profile Sept-Feb"
+                      referrerPolicy="no-referrer"
+                      className="w-full h-auto rounded-lg object-contain block"
                     />
-
-                    {/* Dynamic Noise Band shading based on active LoD threshold */}
-                    <g opacity="0.35">
-                      <path 
-                        d="M 0 110 L 150 110 Q 200 105 240 20 L 260 20 L 400 20" 
-                        fill="none" 
-                        stroke="#bda373" 
-                        strokeWidth={lodThreshold * 60} 
-                      />
-                    </g>
-                  </svg>
-                  
-                  <div className="flex justify-between w-full text-[9px] text-stone-500 font-bold z-20 mt-auto">
-                    <span>West Profile (Hove Basin)</span>
-                    <span className="text-amber-800">Dashed Line = Post-storm Erosion profile</span>
-                    <span>East Profile (Telscombe Cliffs)</span>
                   </div>
                 </div>
 
