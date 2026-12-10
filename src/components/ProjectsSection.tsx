@@ -535,133 +535,294 @@ export default function ProjectsSection() {
                   </div>
                 </div>
 
-                {/* Simulated Map Canvas */}
-                <div className="relative bg-[#f5f2eb] border border-[#2a473d]/15 rounded-xl overflow-hidden shadow-inner min-h-[380px] sm:min-h-[420px] p-4 flex flex-col justify-between">
-                  
-                  {/* Cartographic Title Block */}
-                  <div className="absolute top-3 left-3 bg-[#fcfbf9]/95 border border-[#2a473d]/10 px-3 py-1.5 rounded text-[10px] font-bold uppercase tracking-wider text-[#2a473d] shadow-sm z-20 pointer-events-none">
-                    Due Diligence Plot Assessment — OS GB-100m
-                  </div>
+                {/* Real MAGIC / OS Map Canvas with Interactive GIS Overlays */}
+                <div className="bg-[#fcfbf9] border border-[#2a473d]/15 rounded-xl overflow-hidden shadow-inner flex flex-col">
+                  <div className="relative w-full aspect-[1000/581] bg-[#e6e3dd]/40 overflow-hidden">
+                    {/* Base Real Map Image (Stodmarsh SSSI, River & Lakes in Blue, Flood Area in Red) */}
+                    <img
+                      src="https://storage.googleapis.com/my-app-assets-legaldm/SSSI.jpg"
+                      alt="Stodmarsh SSSI Environmental Due Diligence Map showing blue river and lakes, red flood zone, hatched blue SSSI unit, and Higham Farm House"
+                      referrerPolicy="no-referrer"
+                      className="w-full h-full object-fill block select-none"
+                    />
 
-                  {/* North Arrow */}
-                  <div className="absolute top-3 right-3 bg-[#fcfbf9]/95 border border-[#2a473d]/10 p-1.5 rounded shadow-sm z-20 flex flex-col items-center pointer-events-none">
-                    <Compass className="w-5 h-5 text-[#2a473d]" />
-                    <span className="text-[8px] font-bold font-sans mt-0.5 text-[#2a473d]">N</span>
-                  </div>
-
-                  {/* SVG Map Graphics */}
-                  <svg className="absolute inset-0 w-full h-full z-10 p-4" viewBox="0 0 400 240" preserveAspectRatio="none">
-                    
-                    {/* Topography Contours */}
-                    <path d="M -50 70 C 100 20, 250 80, 450 40" fill="none" stroke="#2a473d" strokeWidth="0.5" opacity="0.15" />
-                    <path d="M -50 140 C 120 100, 280 150, 450 110" fill="none" stroke="#2a473d" strokeWidth="0.5" opacity="0.15" />
-                    <path d="M -50 210 C 110 180, 260 220, 450 170" fill="none" stroke="#2a473d" strokeWidth="0.5" opacity="0.15" />
-
-                    {/* River Thames Tributary */}
-                    <path d="M -20 180 C 130 190, 220 110, 420 130" fill="none" stroke="#60a5fa" strokeWidth="10" opacity="0.5" />
-                    <path d="M -20 180 C 130 190, 220 110, 420 130" fill="none" stroke="#2563eb" strokeWidth="2" opacity="0.7" />
-
-                    {/* FLOOD ZONE 3 (Larger Area / Light Blue) */}
-                    {floodZoneLevel === "zone3" && (
-                      <path 
-                        d="M -20 140 C 120 130, 180 80, 420 100 L 420 200 C 220 180, 130 240, -20 230 Z" 
-                        fill="rgba(147, 197, 253, 0.3)" 
-                        stroke="rgba(37, 99, 235, 0.3)" 
-                        strokeWidth="1"
-                      />
-                    )}
-
-                    {/* FLOOD ZONE 2 (Smaller Area / Deep Blue) */}
-                    {floodZoneLevel === "zone2" && (
-                      <path 
-                        d="M -20 170 C 120 180, 200 100, 420 120 L 420 180 C 220 160, 130 220, -20 210 Z" 
-                        fill="rgba(59, 130, 246, 0.45)" 
-                        stroke="rgba(29, 78, 216, 0.4)" 
-                        strokeWidth="1.5"
-                      />
-                    )}
-
-                    {/* HISTORIC LANDFILL (Orange diagonal fill) */}
-                    {showLandfill && (
-                      <g>
-                        <circle cx="80" cy="80" r="45" fill="rgba(245, 158, 11, 0.2)" stroke="#d97706" strokeWidth="1.5" strokeDasharray="3 3" />
-                        <text x="80" y="83" fontSize="8" fill="#78350f" fontWeight="extrabold" textAnchor="middle">Historic Landfill</text>
-                      </g>
-                    )}
-
-                    {/* SSSI BOUNDARY (Green dotted) */}
-                    {showSSSI && (
-                      <g>
-                        <rect x="250" y="20" width="120" height="70" rx="6" fill="rgba(16, 185, 129, 0.15)" stroke="#059669" strokeWidth="2" strokeDasharray="4 4" />
-                        <text x="310" y="55" fontSize="8" fill="#065f46" fontWeight="extrabold" textAnchor="middle">SSSI Area Unit</text>
-                      </g>
-                    )}
-
-                    {/* INTERACTIVE PARCELS (Polygons) */}
-                    {/* PARCEL A (South Meadow - Near River / SSSI) */}
-                    <g className="cursor-pointer group" onClick={() => setSelectedParcel("parcel-a")}>
-                      <polygon 
-                        points="220,95 245,85 260,110 235,120" 
-                        fill={selectedParcel === "parcel-a" ? "rgba(239, 68, 68, 0.4)" : "rgba(189, 163, 115, 0.25)"} 
-                        stroke={selectedParcel === "parcel-a" ? "#ef4444" : "#2a473d"} 
-                        strokeWidth={selectedParcel === "parcel-a" ? "2.5" : "1.5"}
-                        className="transition-all duration-200"
-                      />
-                      <text x="240" y="105" fontSize="7" fontWeight="bold" fill="#1b2421" textAnchor="middle" className="pointer-events-none">A</text>
-                    </g>
-
-                    {/* PARCEL B (Gravel Hill - Near Landfill) */}
-                    <g className="cursor-pointer group" onClick={() => setSelectedParcel("parcel-b")}>
-                      <polygon 
-                        points="115,90 145,95 135,120 105,115" 
-                        fill={selectedParcel === "parcel-b" ? "rgba(245, 158, 11, 0.4)" : "rgba(189, 163, 115, 0.25)"} 
-                        stroke={selectedParcel === "parcel-b" ? "#f59e0b" : "#2a473d"} 
-                        strokeWidth={selectedParcel === "parcel-b" ? "2.5" : "1.5"}
-                        className="transition-all duration-200"
-                      />
-                      <text x="125" y="108" fontSize="7" fontWeight="bold" fill="#1b2421" textAnchor="middle" className="pointer-events-none">B</text>
-                    </g>
-
-                    {/* PARCEL C (Green Ridge - Safe) */}
-                    <g className="cursor-pointer group" onClick={() => setSelectedParcel("parcel-c")}>
-                      <polygon 
-                        points="180,45 210,40 220,60 190,65" 
-                        fill={selectedParcel === "parcel-c" ? "rgba(16, 185, 129, 0.4)" : "rgba(189, 163, 115, 0.25)"} 
-                        stroke={selectedParcel === "parcel-c" ? "#10b981" : "#2a473d"} 
-                        strokeWidth={selectedParcel === "parcel-c" ? "2.5" : "1.5"}
-                        className="transition-all duration-200"
-                      />
-                      <text x="200" y="55" fontSize="7" fontWeight="bold" fill="#1b2421" textAnchor="middle" className="pointer-events-none">C</text>
-                    </g>
-                  </svg>
-
-                  {/* Informational Prompt */}
-                  <div className="absolute bottom-11 left-3 right-3 bg-[#1b2421]/95 text-white rounded-lg p-2.5 text-[11px] sm:text-xs z-20 flex items-center gap-2.5 shadow-md">
-                    <Info className="w-4 h-4 text-[#bda373] shrink-0" />
-                    <div>
-                      <span className="block font-bold text-[#fcfbf9] leading-tight">Click A, B, or C to Execute Spatial Join &amp; Generate RALR Report</span>
-                      <span className="block text-stone-300 text-[10px] mt-0.5 leading-normal">Toggle historic landfills and flood buffers in the map controls to analyze exact liability overlaps.</span>
+                    {/* Cartographic Title Block */}
+                    <div className="absolute top-6 left-10 sm:top-7 sm:left-11 bg-[#fcfbf9]/95 border border-[#2a473d]/15 px-2.5 py-1 rounded text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-[#2a473d] shadow-sm z-20 pointer-events-none">
+                      Due Diligence Plot Assessment — Stodmarsh SSSI (OSGB36)
                     </div>
-                  </div>
 
-                  {/* Scale Indicator */}
-                  <div className="absolute bottom-3 left-3 bg-[#fcfbf9]/95 border border-[#2a473d]/10 px-2 py-0.5 rounded text-[8px] font-bold text-[#2a473d] shadow-sm z-20 pointer-events-none flex flex-col">
-                    <div className="flex justify-between w-12 border-b border-[#2a473d]">
-                      <span>0</span>
-                      <span>50m</span>
+                    {/* North Arrow */}
+                    <div className="absolute top-6 right-3 sm:top-7 bg-[#fcfbf9]/95 border border-[#2a473d]/15 p-1.5 rounded shadow-sm z-20 flex flex-col items-center pointer-events-none">
+                      <Compass className="w-4 h-4 sm:w-5 sm:h-5 text-[#2a473d]" />
+                      <span className="text-[8px] font-bold font-sans mt-0.5 text-[#2a473d]">N</span>
                     </div>
-                    <span>Scale 1:1,250</span>
+
+                    {/* Interactive SVG GIS Overlay (1:1 aligned to 1000x581 map coordinate grid) */}
+                    <svg
+                      className="absolute inset-0 w-full h-full z-10"
+                      viewBox="0 0 1000 581"
+                      preserveAspectRatio="none"
+                    >
+                      <defs>
+                        <pattern
+                          id="landfill-hatch"
+                          width="12"
+                          height="12"
+                          patternTransform="rotate(45 0 0)"
+                          patternUnits="userSpaceOnUse"
+                        >
+                          <line x1="0" y1="0" x2="0" y2="12" stroke="#b45309" strokeWidth="2.5" strokeOpacity="0.45" />
+                        </pattern>
+                        <pattern
+                          id="sssi-buffer-hatch"
+                          width="10"
+                          height="10"
+                          patternTransform="rotate(-45 0 0)"
+                          patternUnits="userSpaceOnUse"
+                        >
+                          <line x1="0" y1="0" x2="0" y2="10" stroke="#0284c7" strokeWidth="2" strokeOpacity="0.4" />
+                        </pattern>
+                      </defs>
+
+                      {/* SSSI AREA UNIT & 50M BUFFER (Aligned to Hatched Blue Stodmarsh SSSI) */}
+                      {showSSSI && (
+                        <g className="pointer-events-none">
+                          {/* Hatched Blue SSSI Perimeter Highlight */}
+                          <path
+                            d="M 0 232 L 200 165 L 350 115 L 555 24 L 1000 24 L 1000 148 L 920 200 L 840 235 L 785 225 L 720 275 L 655 310 L 520 330 L 485 360 L 480 405 L 445 435 L 335 462 L 280 455 L 200 495 L 120 535 L 0 540 Z"
+                            fill="url(#sssi-buffer-hatch)"
+                            stroke="#0284c7"
+                            strokeWidth="3"
+                            strokeDasharray="10 6"
+                          />
+                          {/* 50m Statutory Buffer Corridor along Southern SSSI Edge */}
+                          <path
+                            d="M 280 468 L 340 474 L 452 446 L 492 412 L 498 368 L 528 342 L 662 322 L 730 286 L 792 238 L 846 246 L 928 212 L 1000 162"
+                            fill="none"
+                            stroke="#0369a1"
+                            strokeWidth="2.5"
+                            strokeDasharray="5 5"
+                            opacity="0.85"
+                          />
+                          {/* Callout Label near Stodmarsh SSSI */}
+                          <rect x="262" y="198" width="212" height="26" rx="5" fill="rgba(255, 255, 255, 0.92)" stroke="#0284c7" strokeWidth="1.5" />
+                          <text x="368" y="215" fontSize="13" fill="#0369a1" fontWeight="800" textAnchor="middle">
+                            Stodmarsh SSSI (50m Buffer)
+                          </text>
+                        </g>
+                      )}
+
+                      {/* FLOOD ZONE 3 (Full Red Flood Area + High-Risk Envelope) */}
+                      {floodZoneLevel === "zone3" && (
+                        <g className="pointer-events-none">
+                          <path
+                            d="M 374 420 Q 390 434 430 424 Q 462 408 480 374 L 490 348 Q 505 338 548 332 L 662 314 L 706 306 L 732 280 L 760 252 L 758 206 L 710 192 L 688 206 L 660 212 L 638 242 L 615 248 L 600 242 L 570 260 L 535 276 L 480 284 L 456 290 L 442 312 L 410 312 L 382 320 L 380 356 L 382 388 Z"
+                            fill="rgba(220, 38, 38, 0.28)"
+                            stroke="#dc2626"
+                            strokeWidth="3.5"
+                          />
+                          <rect x="492" y="294" width="168" height="24" rx="5" fill="rgba(127, 29, 29, 0.9)" stroke="#fca5a5" strokeWidth="1.2" />
+                          <text x="576" y="310" fontSize="12.5" fill="#ffffff" fontWeight="800" textAnchor="middle">
+                            Flood Zone 3 (High Risk)
+                          </text>
+                        </g>
+                      )}
+
+                      {/* FLOOD ZONE 2 (Inner Red Flood Core / Moderate Risk Model) */}
+                      {floodZoneLevel === "zone2" && (
+                        <g className="pointer-events-none">
+                          <path
+                            d="M 392 406 Q 406 416 428 408 Q 450 392 462 365 L 474 334 Q 492 324 536 318 L 642 302 L 682 292 L 704 268 L 728 244 L 726 218 L 698 212 L 672 224 L 648 254 L 615 262 L 576 274 L 538 288 L 486 298 L 458 318 L 420 326 L 396 334 L 396 372 Z"
+                            fill="rgba(185, 28, 28, 0.32)"
+                            stroke="#991b1b"
+                            strokeWidth="3"
+                            strokeDasharray="8 5"
+                          />
+                          <rect x="484" y="294" width="184" height="24" rx="5" fill="rgba(153, 27, 27, 0.9)" stroke="#fecaca" strokeWidth="1.2" />
+                          <text x="576" y="310" fontSize="12.5" fill="#ffffff" fontWeight="800" textAnchor="middle">
+                            Flood Zone 2 (Core Extent)
+                          </text>
+                        </g>
+                      )}
+
+                      {/* HISTORIC LANDFILL (South of Map at Higham Farm House) */}
+                      {showLandfill && (
+                        <g className="pointer-events-none">
+                          <circle
+                            cx="478"
+                            cy="482"
+                            r="56"
+                            fill="rgba(245, 158, 11, 0.28)"
+                            stroke="#b45309"
+                            strokeWidth="3"
+                            strokeDasharray="8 5"
+                          />
+                          <circle
+                            cx="478"
+                            cy="482"
+                            r="56"
+                            fill="url(#landfill-hatch)"
+                          />
+                          <rect x="380" y="534" width="196" height="24" rx="5" fill="rgba(255, 251, 235, 0.95)" stroke="#d97706" strokeWidth="1.5" />
+                          <text x="478" y="550" fontSize="12" fill="#92400e" fontWeight="800" textAnchor="middle">
+                            Historic Landfill (Higham Farm)
+                          </text>
+                        </g>
+                      )}
+
+                      {/* INTERACTIVE PARCELS (Polygons aligned to real map features) */}
+                      {/* PARCEL A (South Meadow — Overlaps Red Flood Zone 3 & SSSI 50m Buffer) */}
+                      <g className="cursor-pointer group" onClick={() => setSelectedParcel("parcel-a")}>
+                        <polygon
+                          points="706,252 760,236 776,282 722,298"
+                          fill={selectedParcel === "parcel-a" ? "rgba(239, 68, 68, 0.45)" : "rgba(189, 163, 115, 0.45)"}
+                          stroke={selectedParcel === "parcel-a" ? "#dc2626" : "#1b2421"}
+                          strokeWidth={selectedParcel === "parcel-a" ? "4" : "2.5"}
+                          className="transition-all duration-200"
+                        />
+                        <circle
+                          cx="741"
+                          cy="267"
+                          r="14"
+                          fill={selectedParcel === "parcel-a" ? "#dc2626" : "#fcfbf9"}
+                          stroke={selectedParcel === "parcel-a" ? "#ffffff" : "#1b2421"}
+                          strokeWidth="2"
+                        />
+                        <text
+                          x="741"
+                          y="272"
+                          fontSize="15"
+                          fontWeight="800"
+                          fill={selectedParcel === "parcel-a" ? "#ffffff" : "#1b2421"}
+                          textAnchor="middle"
+                          className="pointer-events-none"
+                        >
+                          A
+                        </text>
+                      </g>
+
+                      {/* PARCEL B (Gravel Hill — Overlaps Higham Farm Historic Landfill & Red Flood Zone Edge) */}
+                      <g className="cursor-pointer group" onClick={() => setSelectedParcel("parcel-b")}>
+                        <polygon
+                          points="445,402 504,394 514,442 455,450"
+                          fill={selectedParcel === "parcel-b" ? "rgba(245, 158, 11, 0.5)" : "rgba(189, 163, 115, 0.45)"}
+                          stroke={selectedParcel === "parcel-b" ? "#d97706" : "#1b2421"}
+                          strokeWidth={selectedParcel === "parcel-b" ? "4" : "2.5"}
+                          className="transition-all duration-200"
+                        />
+                        <circle
+                          cx="479"
+                          cy="422"
+                          r="14"
+                          fill={selectedParcel === "parcel-b" ? "#d97706" : "#fcfbf9"}
+                          stroke={selectedParcel === "parcel-b" ? "#ffffff" : "#1b2421"}
+                          strokeWidth="2"
+                        />
+                        <text
+                          x="479"
+                          y="427"
+                          fontSize="15"
+                          fontWeight="800"
+                          fill={selectedParcel === "parcel-b" ? "#ffffff" : "#1b2421"}
+                          textAnchor="middle"
+                          className="pointer-events-none"
+                        >
+                          B
+                        </text>
+                      </g>
+
+                      {/* PARCEL C (Green Ridge — Clear Dry Agricultural Land) */}
+                      <g className="cursor-pointer group" onClick={() => setSelectedParcel("parcel-c")}>
+                        <polygon
+                          points="776,360 842,350 854,398 788,408"
+                          fill={selectedParcel === "parcel-c" ? "rgba(16, 185, 129, 0.45)" : "rgba(189, 163, 115, 0.45)"}
+                          stroke={selectedParcel === "parcel-c" ? "#059669" : "#1b2421"}
+                          strokeWidth={selectedParcel === "parcel-c" ? "4" : "2.5"}
+                          className="transition-all duration-200"
+                        />
+                        <circle
+                          cx="815"
+                          cy="379"
+                          r="14"
+                          fill={selectedParcel === "parcel-c" ? "#059669" : "#fcfbf9"}
+                          stroke={selectedParcel === "parcel-c" ? "#ffffff" : "#1b2421"}
+                          strokeWidth="2"
+                        />
+                        <text
+                          x="815"
+                          y="384"
+                          fontSize="15"
+                          fontWeight="800"
+                          fill={selectedParcel === "parcel-c" ? "#ffffff" : "#1b2421"}
+                          textAnchor="middle"
+                          className="pointer-events-none"
+                        >
+                          C
+                        </text>
+                      </g>
+                    </svg>
                   </div>
 
-                  {/* Data Citation */}
-                  <div className="absolute bottom-3 right-3 text-[8px] text-[#4a6b5d] font-semibold bg-[#fcfbf9]/75 px-1.5 rounded pointer-events-none z-20">
-                    © Crown Copyright / Landmark Group 2026
+                  {/* Map Key / Legend Bar */}
+                  <div className="px-3.5 py-2 bg-[#fcfbf9] border-t border-[#2a473d]/10 flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 text-[10px] font-semibold text-[#1b2421]/80">
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+                      <span className="inline-flex items-center gap-1.5">
+                        <span className="w-3 h-3 rounded-sm bg-[#60a5fa] border border-[#2563eb]" />
+                        River &amp; Lakes
+                      </span>
+                      <span className="inline-flex items-center gap-1.5">
+                        <span className="w-3 h-3 rounded-sm bg-[#dc2626] border border-[#991b1b]" />
+                        Flood Area
+                      </span>
+                      <span className="inline-flex items-center gap-1.5">
+                        <span className="w-3 h-3 rounded-sm border border-[#0284c7] bg-[repeating-linear-gradient(-45deg,#bae6fd,#bae6fd_2px,#0284c7_2px,#0284c7_4px)]" />
+                        SSSI Unit (Hatched Blue)
+                      </span>
+                      <span className="inline-flex items-center gap-1.5">
+                        <span className="w-3 h-3 rounded-sm bg-amber-400/40 border border-dashed border-amber-700" />
+                        Historic Landfill (Higham Farm)
+                      </span>
+                    </div>
+                    <span className="text-[9px] text-[#4a6b5d]">
+                      © Crown Copyright / MAGIC / Landmark Group
+                    </span>
+                  </div>
+
+                  {/* Interactive Prompt & Quick Parcel Selector */}
+                  <div className="bg-[#1b2421] text-white px-3.5 py-2.5 text-[11px] sm:text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                    <div className="flex items-center gap-2.5">
+                      <Info className="w-4 h-4 text-[#bda373] shrink-0" />
+                      <div>
+                        <span className="block font-bold text-[#fcfbf9] leading-tight">Click A, B, or C on the Map to Execute Spatial Join &amp; Generate RALR Report</span>
+                        <span className="block text-stone-300 text-[10px] mt-0.5 leading-normal">Toggle historic landfills, SSSI buffers, and flood zones above to inspect liability overlaps.</span>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      {([
+                        { id: "parcel-a", label: "Plot A" },
+                        { id: "parcel-b", label: "Plot B" },
+                        { id: "parcel-c", label: "Plot C" }
+                      ] as const).map((item) => (
+                        <button
+                          key={item.id}
+                          type="button"
+                          onClick={() => setSelectedParcel(item.id)}
+                          className={`px-2.5 py-1 rounded text-[10px] font-bold transition-colors cursor-pointer whitespace-nowrap ${
+                            selectedParcel === item.id
+                              ? "bg-[#bda373] text-[#1b2421]"
+                              : "bg-white/10 text-[#fcfbf9] hover:bg-white/20"
+                          }`}
+                        >
+                          {item.label}
+                        </button>
+                      ))}
+                    </div>
                   </div>
                 </div>
 
                 {/* Generated RALR Report (TALDOGS standard) */}
                 <div className={`p-4 border rounded-xl shadow-sm transition-all duration-300 ${parcelsData[selectedParcel].color}`}>
-                  <div className="flex justify-between items-center border-b border-current/20 pb-1.5 mb-2.5">
+                  <div className="flex justify-between items-center border-b border-current/20 pb-1.5 mb-2.5 gap-2 flex-wrap">
                     <span className="font-extrabold text-xs uppercase tracking-wider flex items-center gap-1.5">
                       <FileText className="w-4 h-4" />
                       Residential Agricultural Land Report (RALR) — {parcelsData[selectedParcel].name}
@@ -670,9 +831,10 @@ export default function ProjectsSection() {
                       {parcelsData[selectedParcel].verdict}
                     </span>
                   </div>
-                  <div className="grid grid-cols-3 gap-2 text-[10px] font-bold font-mono text-stone-700 mb-2">
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[10px] font-bold font-mono text-stone-700 mb-2">
                     <div>Area Size: <span className="text-[#2a473d]">{parcelsData[selectedParcel].size}</span></div>
                     <div>Fluvial Flood Risk: <span className="text-[#2a473d]">{parcelsData[selectedParcel].floodRisk}</span></div>
+                    <div>SSSI Proximity: <span className="text-[#2a473d]">{parcelsData[selectedParcel].sssiDistance}</span></div>
                     <div>Historic Landfill: <span className="text-[#2a473d]">{parcelsData[selectedParcel].landfillDistance}</span></div>
                   </div>
                   <p className="text-xs text-[#1b2421]/90 leading-relaxed italic">
