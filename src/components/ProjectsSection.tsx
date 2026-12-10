@@ -1269,29 +1269,68 @@ export default function ProjectsSection() {
                 </div>
 
                 {/* Real-time Predictive Yield Outcome Banner */}
-                <div className="bg-[#fcfbf9] border border-[#2a473d]/10 rounded-xl p-5 shadow-sm flex flex-col md:flex-row items-center justify-between gap-6">
-                  <div className="text-left space-y-1.5 flex-1">
-                    <span className="text-[9px] font-bold text-[#4a6b5d] uppercase tracking-wider block">Real-time Geomorphic Failure Forecast</span>
-                    <h4 className="text-sm font-display font-bold text-[#1b2421]">Climate-Driven Predictive Linear Equation</h4>
-                    <p className="text-xs text-stone-500 leading-normal">
-                      Based on a multivariate lag regression of <strong>Cliff Toe wave energy (t)</strong> and <strong>Rainfall (t)</strong>, forecasting the 3D volume of geomorphic cliff retreat in the <strong>following period (t+1)</strong>.
-                    </p>
-                    <div className={`text-[10px] font-bold px-3 py-1.5 rounded-lg border mt-2 ${bivariateMetrics.dangerColor}`}>
-                      <span className="block uppercase tracking-wider font-extrabold mb-0.5">{bivariateMetrics.dangerRating}</span>
-                      <span>{bivariateMetrics.description}</span>
+                <div className="bg-[#fcfbf9] border border-[#2a473d]/10 rounded-xl p-5 shadow-sm flex flex-col gap-5">
+                  <div className="flex flex-col md:flex-row items-center justify-between gap-6">
+                    <div className="text-left space-y-1.5 flex-1">
+                      <span className="text-[9px] font-bold text-[#4a6b5d] uppercase tracking-wider block">Real-time Geomorphic Failure Forecast</span>
+                      <h4 className="text-sm font-display font-bold text-[#1b2421]">Climate-Driven Predictive Linear Equation</h4>
+                      <p className="text-xs text-stone-500 leading-normal">
+                        Based on a multivariate lag regression of <strong>Cliff Toe wave energy (t)</strong> and <strong>Rainfall (t)</strong>, forecasting the 3D volume of geomorphic cliff retreat in the <strong>following period (t+1)</strong>.
+                      </p>
+                      <div className={`text-[10px] font-bold px-3 py-1.5 rounded-lg border mt-2 ${bivariateMetrics.dangerColor}`}>
+                        <span className="block uppercase tracking-wider font-extrabold mb-0.5">{bivariateMetrics.dangerRating}</span>
+                        <span>{bivariateMetrics.description}</span>
+                      </div>
+                    </div>
+
+                    <div className="flex gap-4 shrink-0 text-center items-center">
+                      <div className="bg-[#2a473d]/5 px-4 py-3 rounded-xl border border-[#2a473d]/10 w-28 sm:w-32">
+                        <span className="block text-[8px] text-stone-500 font-bold uppercase tracking-wider">Simple Model</span>
+                        <span className="block text-xl sm:text-2xl font-bold text-stone-600 font-mono mt-0.5">{bivariateMetrics.predictedSimple}</span>
+                        <span className="block text-[8px] text-stone-400 font-semibold mt-0.5">m³ (Wave Only)</span>
+                      </div>
+                      <div className="bg-[#2a473d] px-4 py-3 rounded-xl border border-[#bda373]/20 w-32 sm:w-36 shadow-md">
+                        <span className="block text-[8px] text-[#bda373] font-bold uppercase tracking-wider">Combined Model</span>
+                        <span className="block text-2xl sm:text-3xl font-extrabold text-white font-mono mt-0.5">{bivariateMetrics.predictedCombined}</span>
+                        <span className="block text-[8px] text-[#bda373] font-extrabold mt-0.5">m³ (Multivariate)</span>
+                      </div>
                     </div>
                   </div>
 
-                  <div className="flex gap-4 shrink-0 text-center items-center">
-                    <div className="bg-[#2a473d]/5 px-4 py-3 rounded-xl border border-[#2a473d]/10 w-28 sm:w-32">
-                      <span className="block text-[8px] text-stone-500 font-bold uppercase tracking-wider">Simple Model</span>
-                      <span className="block text-xl sm:text-2xl font-bold text-stone-600 font-mono mt-0.5">{bivariateMetrics.predictedSimple}</span>
-                      <span className="block text-[8px] text-stone-400 font-semibold mt-0.5">m³ (Wave Only)</span>
+                  {/* Study Area & Sensor Locations Map */}
+                  <div className="border-t border-[#2a473d]/10 pt-4 space-y-2.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-[10px] font-bold text-[#2a473d] uppercase tracking-wider flex items-center gap-1.5">
+                        <MapPin className="w-3.5 h-3.5 text-[#bda373]" />
+                        Study Area &amp; Hydrodynamic Monitoring Network
+                      </span>
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] font-semibold text-[#1b2421]/75">
+                        <span className="inline-flex items-center gap-1">
+                          <span className="w-2.5 h-2.5 rounded-xs border-2 border-red-600 bg-red-500/15" />
+                          Study Area (Telscombe Cliffs)
+                        </span>
+                        <span className="inline-flex items-center gap-1">
+                          <span className="w-2.5 h-2.5 rounded-full bg-fuchsia-500" />
+                          Seaford Sea Buoy
+                        </span>
+                        <span className="inline-flex items-center gap-1">
+                          <span className="w-2.5 h-2.5 rounded-full bg-yellow-400 border border-amber-600/40" />
+                          Newhaven Tidal Gauge
+                        </span>
+                        <span className="inline-flex items-center gap-1">
+                          <span className="w-2.5 h-2.5 rounded-full bg-cyan-400 border border-cyan-600/40" />
+                          Poverty Bottom Rainfall Gauge
+                        </span>
+                      </div>
                     </div>
-                    <div className="bg-[#2a473d] px-4 py-3 rounded-xl border border-[#bda373]/20 w-32 sm:w-36 shadow-md">
-                      <span className="block text-[8px] text-[#bda373] font-bold uppercase tracking-wider">Combined Model</span>
-                      <span className="block text-2xl sm:text-3xl font-extrabold text-white font-mono mt-0.5">{bivariateMetrics.predictedCombined}</span>
-                      <span className="block text-[8px] text-[#bda373] font-extrabold mt-0.5">m³ (Multivariate)</span>
+
+                    <div className="rounded-lg overflow-hidden border border-[#2a473d]/15 bg-[#1b2421]/5">
+                      <img
+                        src="https://storage.googleapis.com/my-app-assets-legaldm/WaveEnergyMap3.png"
+                        alt="Satellite map showing Telscombe Cliffs study area in red, Seaford Sea Buoy, Newhaven Tidal Gauge, and Poverty Bottom Rainfall Gauge"
+                        referrerPolicy="no-referrer"
+                        className="w-full h-auto block object-contain"
+                      />
                     </div>
                   </div>
                 </div>
