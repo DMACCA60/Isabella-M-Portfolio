@@ -551,12 +551,6 @@ export default function ProjectsSection() {
                       Due Diligence Plot Assessment — Stodmarsh SSSI (OSGB36)
                     </div>
 
-                    {/* North Arrow */}
-                    <div className="absolute top-6 right-3 sm:top-7 bg-[#fcfbf9]/95 border border-[#2a473d]/15 p-1.5 rounded shadow-sm z-20 flex flex-col items-center pointer-events-none">
-                      <Compass className="w-4 h-4 sm:w-5 sm:h-5 text-[#2a473d]" />
-                      <span className="text-[8px] font-bold font-sans mt-0.5 text-[#2a473d]">N</span>
-                    </div>
-
                     {/* Interactive SVG GIS Overlay (1:1 aligned to 1000x581 map coordinate grid) */}
                     <svg
                       className="absolute inset-0 w-full h-full z-10"
