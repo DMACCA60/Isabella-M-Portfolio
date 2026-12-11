@@ -150,7 +150,7 @@ export default function ResumeSection() {
               className="flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-[#2a473d] hover:bg-[#1b2421] text-[#fcfbf9] font-sans font-bold text-sm tracking-wide transition-all duration-300 shadow-md hover:shadow-lg cursor-pointer"
             >
               <Download className="w-4 h-4" />
-              Download PDF Resume
+              Download PDF CV
             </button>
           </div>
         </div>

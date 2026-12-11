@@ -89,7 +89,7 @@ export default function ProjectsSection() {
       landfillDistance: "1.2 km (Low Risk)",
       verdict: "WARNING / RED FLAG",
       color: "border-red-500 bg-red-50 text-red-800",
-      details: "Plot is partially situated within Flood Zone 3 (high probability of fluvial flooding) and is completely outside Zone 2. Proximity to the river poses severe structural planning risks. Furthermore, the plot boundary encroaches within the 50m buffer of an SSSI, triggering strict ecological impact constraints."
+      details: "Plot is partially situated within Flood Zone 3 (high probability of fluvial flooding) and extends into the surrounding Flood Zone 2 (medium probability). Proximity to the river poses severe structural planning risks. Furthermore, the plot boundary encroaches within the 50m buffer of an SSSI, triggering strict ecological impact constraints."
     },
     "parcel-b": {
       id: "parcel-b",
@@ -257,7 +257,7 @@ export default function ProjectsSection() {
             Interactive Geomorphology &amp; Mapping Exhibits
           </h2>
           <p className="text-[#1b2421]/75 leading-relaxed">
-            Hiring managers are invited to explore the interactive geospatial simulations below, representing Isabella McInnes's actual coursework and placement portfolio. These models showcase advanced environmental due diligence, coastal photogrammetry, and Excel/Python AI script automation.
+            Hiring managers are invited to explore the Interactive GIS Case Studies below representing Isabella McInnes's actual coursework and placement portfolio. These models showcase advanced environmental due diligence, coastal photogrammetry, Python &amp; Excel Statistical Automation.
           </p>
         </div>
 
@@ -778,7 +778,7 @@ export default function ProjectsSection() {
                       </span>
                     </div>
                     <span className="text-[9px] text-[#4a6b5d]">
-                      © Crown Copyright / MAGIC / Landmark Group
+                      Illustrative due diligence demonstration based on public open datasets.
                     </span>
                   </div>
 
@@ -904,13 +904,13 @@ export default function ProjectsSection() {
                 <div className="bg-[#fcfbf9] border border-[#2a473d]/15 rounded-xl overflow-hidden shadow-sm">
                   <div className="px-4 py-2.5 border-b border-[#2a473d]/10 flex items-center justify-between gap-2 bg-[#f5f2eb]/60">
                     <span className="text-xs font-bold text-[#2a473d]">
-                      CloudCompare Telscombe Cliff Erosion Profile Sept-Feb
+                      3D Point clouds of Telscombe Cliff Erosion Profile (Sept-Mar).
                     </span>
                   </div>
                   <div className="p-2 bg-white">
                     <img
                       src="https://storage.googleapis.com/my-app-assets-legaldm/CloudCompare1CliffErosion.jpg"
-                      alt="CloudCompare Telscombe Cliff Erosion Profile Sept-Feb"
+                      alt="3D Point clouds of Telscombe Cliff Erosion Profile (Sept-Mar)."
                       referrerPolicy="no-referrer"
                       className="w-full h-auto rounded-lg object-contain block"
                     />

@@ -121,7 +121,7 @@ export const EXPERIENCE: ExperienceEntry[] = [
     isPlacement: true,
     points: [
       "Produced technical Residential Agricultural Land Reports (RALR) using QGIS, identifying environmental liabilities and flood zone designations for legal stakeholders.",
-      "Evaluated site variability for land and property transactions using professional geospatial tools (Ordnance Survey MasterMap).",
+      "Evaluated site viability for land and property transactions using professional geospatial tools (Ordnance Survey MasterMap).",
       "Supported the early stages of land acquisition by presenting data-driven planning strategies to residents and legal firms.",
       "Developed a robust understanding of UK planning regulations and environmental due diligence."
     ]
