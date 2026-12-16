@@ -85,7 +85,7 @@ export default function ProjectsSection() {
       name: "Proposed Plot A (South Meadow)",
       size: "1.4 Hectares",
       floodRisk: "High (Zone 3)",
-      sssiDistance: "45 meters (SSSI buffer zone)",
+      sssiDistance: "45 metres (SSSI buffer zone)",
       landfillDistance: "1.2 km (Low Risk)",
       verdict: "WARNING / RED FLAG",
       color: "border-red-500 bg-red-50 text-red-800",
@@ -1953,7 +1953,7 @@ export default function ProjectsSection() {
                           </div>
                           <div className="bg-white p-4 rounded-lg border border-[#2a473d]/5">
                             <h5 className="font-bold text-[#2a473d] mb-1 uppercase tracking-wider text-[10px]">2. Geotechnical Validation &amp; Error Boundaries</h5>
-                            <p>Applying least-squares multivariate modeling on 1-month lagged parameters generates our final equation. This bivariate model achieves an extremely robust **R² of 73.45%** and a Mean Absolute Error of **5.90 m³**. This provides a reliable predictive tool for planning coastal engineering defenses and municipal safety buffers.</p>
+                            <p>Applying least-squares multivariate modelling on 1-month lagged parameters generates our final equation. This bivariate model achieves an extremely robust **R² of 73.45%** and a Mean Absolute Error of **5.90 m³**. This provides a reliable predictive tool for planning coastal engineering defenses and municipal safety buffers.</p>
                           </div>
                         </>
                       )}

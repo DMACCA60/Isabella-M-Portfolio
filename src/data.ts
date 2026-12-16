@@ -48,10 +48,10 @@ export const PROJECTS: Project[] = [
   {
     id: "energy-analytics",
     title: "Project 4: Erosion Prediction & Multivariate Lag Analytics",
-    subtitle: "Climate & Wave Energy Predictive Modeling in Excel",
+    subtitle: "Climate & Wave Energy Predictive Modelling in Excel",
     focus: "Predictive Analytics & Multivariate Linear Modeling (Sussex Dissertation Extension)",
     objective: "To model same-period and multi-period lagged regression vectors of Cliff Toe Energy and Rainfall against cliff erosion to build a predictive geomorphic tool.",
-    tools: ["Python (scipy.stats, statsmodels)", "Excel Solver / Regression Toolset", "Multivariate Linear Modeling", "Predictive Analytics"],
+    tools: ["Python (scipy.stats, statsmodels)", "Excel Solver / Regression Toolset", "Multivariate Linear Modelling", "Predictive Analytics"],
     process: "Correlated cumulative wave energies and monthly rainfall against 3D volumetric erosion rates. Developed a multivariate model combining delayed-action marine energy and rainfall with a 1-period temporal lag to account for structural weakening of chalk matrices.",
     impact: "Discovered that while monthly rainfall alone yields negligible direct correlation (R² = 0.06%), a combined multivariate 1-period lagged model improves erosion prediction accuracy to R² = 73.45% (+6.76% improvement). Designed a linear prediction equation with a Mean Absolute Error of 5.90 m³.",
     visualDescription: "An interactive climate prediction dashboard with real-time wave energy/rainfall input sliders, lag comparisons, and live-updated regression charts."
@@ -175,6 +175,6 @@ export const AFFILIATIONS = [
   {
     title: "Key Qualifications",
     organization: "Professional Credentials",
-    detail: "Full Clean UK Driving License (2 years)"
+    detail: "Full Clean UK Driving Licence (2 years)"
   }
 ];

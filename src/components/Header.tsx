@@ -208,7 +208,7 @@ export default function Header({ onExploreProjects }: HeaderProps) {
               <div className="mt-6 bg-[#2a473d]/5 rounded-xl p-4 border border-[#2a473d]/10 flex justify-between items-center text-xs">
                 <div>
                   <span className="block font-bold text-[#2a473d]">Sussex Dissertation</span>
-                  <span className="block text-[#1b2421]/70 mt-0.5">Storm Cliff Erosion Modeling</span>
+                  <span className="block text-[#1b2421]/70 mt-0.5">Storm Cliff Erosion Modelling</span>
                 </div>
                 <span className="px-2.5 py-1 rounded bg-[#bda373]/20 text-[#2a473d] font-bold tracking-wider uppercase text-[10px]">
                   R² = 0.67
