@@ -18,7 +18,7 @@ export const PROJECTS: Project[] = [
     subtitle: "Flood Risk & Due Diligence Map",
     focus: "Environmental Due Diligence & Flood Risk (Landmark Information Group placement)",
     objective: "To identify environmental liabilities and flood zone designations for a proposed residential transaction.",
-    tools: ["QGIS", "Ordnance Survey MasterMap", "Spatial Join", "Buffer Analysis"],
+    tools: ["MAGIC", "Ordnance Survey MasterMap", "Spatial Join", "Buffer Analysis"],
     process: "Integrated multi-source spatial data to evaluate site viability, overlaying parcel boundaries with environmental constraints and supporting early-stage land acquisition strategies.",
     impact: "Delivered a corporate-standard Residential Agricultural Land Report (RALR) assessing environmental and flood risk under UK planning frameworks, successfully flagging key development liabilities for legal and commercial stakeholders.",
     visualDescription: "A professional, interactive map demonstrating real-world due diligence. Features custom layer overlays for historic landfills, SSSIs, and UK flood zones, incorporating full 'TALDOGS' cartographic elements."
