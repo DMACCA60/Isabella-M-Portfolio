@@ -474,7 +474,7 @@ export default function ProjectsSection() {
               <ShieldAlert className="w-5 h-5 text-[#bda373] shrink-0" />
               <div>
                 <span className="block font-bold text-[#1b2421]">Standard Professional Cartography</span>
-                <span className="block text-[#1b2421]/60 mt-0.5">This interactive simulator demonstrates professional cartographic elements, including real coordinate indices, dynamic layers, north orientation arrows, and strict scale calculations.</span>
+                <span className="block text-[#1b2421]/60 mt-0.5">This interactive web map demonstrates professional cartographic elements, including real coordinate indices, dynamic layers, north orientation arrows, and strict scale calculations.</span>
               </div>
             </div>
           </div>
