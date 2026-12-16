@@ -40,7 +40,7 @@ export default function Header({ onExploreProjects }: HeaderProps) {
           </h1>
 
           <p className="font-display font-medium text-lg sm:text-xl text-[#4a6b5d] mb-5">
-            {CV_PROFILE.name} <span className="text-[#bda373] mx-1">|</span> {CV_PROFILE.title}
+            Isabella (Bella) McInnes <span className="text-[#bda373] mx-1">|</span> {CV_PROFILE.title}
           </p>
 
           <p className="font-sans text-base sm:text-lg text-[#1b2421]/80 leading-relaxed max-w-2xl mb-8">
