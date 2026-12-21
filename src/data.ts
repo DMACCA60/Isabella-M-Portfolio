@@ -47,14 +47,14 @@ export const PROJECTS: Project[] = [
   },
   {
     id: "energy-analytics",
-    title: "Project 4: Erosion Prediction & Multivariate Lag Analytics",
-    subtitle: "Climate & Wave Energy Predictive Modelling in Excel",
-    focus: "Predictive Analytics & Multivariate Linear Modeling (Sussex Dissertation Extension)",
-    objective: "To model same-period and multi-period lagged regression vectors of Cliff Toe Energy and Rainfall against cliff erosion to build a predictive geomorphic tool.",
-    tools: ["Python (scipy.stats, statsmodels)", "Excel Solver / Regression Toolset", "Multivariate Linear Modelling", "Predictive Analytics"],
-    process: "Correlated cumulative wave energies and monthly rainfall against 3D volumetric erosion rates. Developed a multivariate model combining delayed-action marine energy and rainfall with a 1-period temporal lag to account for structural weakening of chalk matrices.",
-    impact: "Discovered that while monthly rainfall alone yields negligible direct correlation (R² = 0.06%), a combined multivariate 1-period lagged model improves erosion prediction accuracy to R² = 73.45% (+6.76% improvement). Designed a linear prediction equation with a Mean Absolute Error of 5.90 m³.",
-    visualDescription: "An interactive climate prediction dashboard with real-time wave energy/rainfall input sliders, lag comparisons, and live-updated regression charts."
+    title: "Project 4: Lagged Erosion Prediction & Climate Variable Testing",
+    subtitle: "Wave Energy Forecasting & Rainfall Sensitivity in Excel",
+    focus: "Predictive Modelling & Lag Sensitivity Analysis (Dissertation Extension)",
+    objective: "To compare 0-, 1-, and 2-period lagged regressions of Cliff-Toe Excess Wave Energy, test whether adding monthly rainfall improves predictions, and build a calibrated Excel forecasting model.",
+    tools: ["Microsoft Excel (SLOPE, INTERCEPT, CORREL, RSQ)", "Lagged Linear Regression", "Model Validation (Adjusted R², MAE)", "Python (scipy.stats)"],
+    process: "Extended the dissertation Excel dataset (Sept 2016 – May 2017) by evaluating 0-, 1-, and 2-period temporal lags and testing Poverty Bottom rainfall as a secondary predictor. Evaluated candidate models using R², Adjusted R², p-values, and Mean Absolute Error (MAE) to avoid small-sample overfitting on n = 7 lagged intervals.",
+    impact: "Calibrated the 1-period lagged wave-energy forecasting equation (Erosion(t+1) = 18.12 × Energy(t) + 3.82; R² = 66.69%, p = 0.025, MAE = 5.90 m³, matching Project 3). Demonstrated that although adding rainfall raised unadjusted R² to 73.45% (+6.76%), Adjusted R² remained virtually unchanged (60.03% to 60.18%, partial p = 0.37) — justifying wave energy alone as the most reliable model on a single-winter dataset.",
+    visualDescription: "An interactive lagged erosion forecasting dashboard with calibrated wave-energy slider, MAE uncertainty range, lag/rainfall sensitivity comparisons, and live-updated regression fit curve."
   }
 ];
 

@@ -191,40 +191,46 @@ export default function ProjectsSection() {
   const [isProject4Running, setIsProject4Running] = useState<boolean>(false);
   const [project4ConsoleLogs, setProject4ConsoleLogs] = useState<string[]>([]);
 
-  // ==================== PROJECT 4: ENERGY ANALYTICS & PREDICTIVE MODEL STATE ====================
+  // ==================== PROJECT 4: WAVE-ONLY FORECAST & RAINFALL SENSITIVITY STATE ====================
   const [waveEnergyInput, setWaveEnergyInput] = useState<number>(1.5);
-  const [rainfallInput, setRainfallInput] = useState<number>(60);
   const [energyModelTab, setEnergyModelTab] = useState<"lag-comparison" | "multivariate" | "prediction-curve">("lag-comparison");
 
-  const bivariateMetrics = useMemo(() => {
-    // Calibrated formulas matched to her Sussex dissertation regression datasets:
-    // Simple 1-Period lag: Predicted Erosion = 18.12 * WaveEnergy + 3.82
-    // Combined Multivariate: Predicted Erosion = 17.65 * WaveEnergy + 0.125 * Rainfall + 1.15
-    const predictedSimple = 18.12 * waveEnergyInput + 3.82;
-    const predictedCombined = 17.65 * waveEnergyInput + 0.125 * rainfallInput + 1.15;
-    
-    let dangerRating = "Low Fatigue / Micro-scale Spalling";
-    let dangerColor = "text-emerald-700 bg-emerald-50 border-emerald-200";
-    let description = "Chalk substrate remains mechanically stable. Micro-scale spalling occurring only from ambient weathering.";
-    
-    if (predictedCombined >= 35) {
-      dangerRating = "HIGH ALERT / COLLAPSE HAZARD TRIGGERED";
-      dangerColor = "text-red-700 bg-red-50 border-red-200 border animate-pulse";
-      description = "Critical mechanical fatigue reached! Chalk bonds are severed. Major joint-bounded block falls and mass wasting imminent in the next period.";
-    } else if (predictedCombined >= 18) {
-      dangerRating = "MODERATE FATIGUE / MICRO-COLLAPSES";
-      dangerColor = "text-amber-700 bg-amber-50 border-amber-200 border";
-      description = "Mechanical micro-cracks forming at the wave undercut zone. Minor bulk movements occurring along joints.";
+  const waveForecastMetrics = useMemo(() => {
+    // Verified 1-Period Lag Wave-Only OLS equation (EnergyRanges6 Page 2 & Project 3):
+    // Erosion(t+1) = 18.12 * Energy(t) + 3.82 | MAE = 5.90 m³
+    const MAE = 5.90;
+    const predictedValue = 18.12 * waveEnergyInput + 3.82;
+    const rangeLow = Math.max(0, predictedValue - MAE);
+    const rangeHigh = predictedValue + MAE;
+
+    let statusTitle = "LOW / BASELINE ACTIVITY";
+    let statusColor = "text-emerald-800 bg-emerald-50 border-emerald-200";
+    let statusMessage = "Below-average winter marine forcing. Expected cliff-toe loss remains near background levels; routine monitoring sufficient.";
+
+    if (waveEnergyInput > 2.55) {
+      statusTitle = "EXTRAPOLATED EXTREME SCENARIO";
+      statusColor = "text-rose-950 bg-rose-100 border-rose-400";
+      statusMessage = "Input exceeds the 2016/17 calibration maximum (2.55 MJ/m²). Linear forecast is extrapolated beyond observed data and carries wider uncertainty.";
+    } else if (waveEnergyInput >= 2.0) {
+      statusTitle = "ELEVATED LAGGED EROSION WATCH";
+      statusColor = "text-red-800 bg-red-50 border-red-200";
+      statusMessage = "High cumulative wave forcing approaching the 2016/17 observed peak (2.55 MJ/m²). Increased likelihood of elevated toe erosion and delayed failures in the next period; prioritise post-storm inspection.";
+    } else if (waveEnergyInput >= 1.0) {
+      statusTitle = "MODERATE / TYPICAL WINTER CONDITIONS";
+      statusColor = "text-amber-800 bg-amber-50 border-amber-200";
+      statusMessage = "Typical Sussex winter storm forcing (observed mean = 1.45 MJ/m²). Progressive toe undercutting expected; anticipate normal winter retreat in the following survey interval.";
     }
 
     return {
-      predictedSimple: predictedSimple.toFixed(2),
-      predictedCombined: predictedCombined.toFixed(2),
-      dangerRating,
-      dangerColor,
-      description
+      predictedValue,
+      predicted: predictedValue.toFixed(2),
+      rangeLow: rangeLow.toFixed(2),
+      rangeHigh: rangeHigh.toFixed(2),
+      statusTitle,
+      statusColor,
+      statusMessage
     };
-  }, [waveEnergyInput, rainfallInput]);
+  }, [waveEnergyInput]);
 
   const runProject4Pipeline = () => {
     setProject4Tab("stdout");
@@ -595,6 +601,11 @@ export default function ProjectsSection() {
                   <>
                     <span className="block font-bold text-[#1b2421]">Reproducible Data Pipeline</span>
                     <span className="block text-[#1b2421]/60 mt-0.5">Demonstrates translating a manual dissertation Excel workbook into a clean, auditable Python script with repeatable datum conversion, threshold filtering, and statistical outputs.</span>
+                  </>
+                ) : activeTab === "energy-analytics" ? (
+                  <>
+                    <span className="block font-bold text-[#1b2421]">Statistical Model Validation</span>
+                    <span className="block text-[#1b2421]/60 mt-0.5">Demonstrates lag selection, Adjusted R² overfitting checks, and MAE error bounds.</span>
                   </>
                 ) : (
                   <>
@@ -1363,56 +1374,48 @@ export default function ProjectsSection() {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   
                   {/* Wave Energy Input */}
-                  <div className="bg-[#fcfbf9] border border-[#2a473d]/10 rounded-xl p-4 shadow-sm">
-                    <div className="flex justify-between items-center mb-1.5">
-                      <label className="text-xs font-bold text-[#2a473d] uppercase tracking-wide flex items-center gap-1.5">
-                        <TrendingUp className="w-3.5 h-3.5 text-[#bda373]" />
-                        Antecedent Wave Energy (Ωe)
-                      </label>
-                      <span className="text-xs font-mono font-bold text-[#2a473d] bg-[#2a473d]/5 px-2 py-0.5 rounded">
-                        {waveEnergyInput.toFixed(2)} MJ/m²
-                      </span>
+                  <div className="bg-[#fcfbf9] border border-[#2a473d]/10 rounded-xl p-4 shadow-sm flex flex-col justify-between">
+                    <div>
+                      <div className="flex justify-between items-center mb-1.5">
+                        <label className="text-xs font-bold text-[#2a473d] uppercase tracking-wide flex items-center gap-1.5">
+                          <TrendingUp className="w-3.5 h-3.5 text-[#bda373]" />
+                          Antecedent Wave Energy (&Omega;<sub>e</sub>)
+                        </label>
+                        <span className="text-xs font-mono font-bold text-[#2a473d] bg-[#2a473d]/5 px-2 py-0.5 rounded">
+                          {waveEnergyInput.toFixed(2)} MJ/m²
+                        </span>
+                      </div>
+                      <input 
+                        type="range"
+                        min="0.5"
+                        max="3.0"
+                        step="0.05"
+                        value={waveEnergyInput}
+                        onChange={(e) => setWaveEnergyInput(parseFloat(e.target.value))}
+                        className="w-full h-1.5 bg-[#e6e3dd] rounded-lg appearance-none cursor-pointer accent-[#2a473d]"
+                      />
                     </div>
-                    <input 
-                      type="range"
-                      min="0.1"
-                      max="3.0"
-                      step="0.1"
-                      value={waveEnergyInput}
-                      onChange={(e) => setWaveEnergyInput(parseFloat(e.target.value))}
-                      className="w-full h-1.5 bg-[#e6e3dd] rounded-lg appearance-none cursor-pointer accent-[#2a473d]"
-                    />
-                    <div className="flex justify-between text-[9px] text-stone-400 font-bold mt-1">
-                      <span>0.1 (Calm Sea)</span>
-                      <span>1.5 (Average Winter)</span>
-                      <span>3.0 (Storm Peak)</span>
+                    <div className="flex justify-between text-[9px] text-stone-400 font-bold mt-2">
+                      <span>0.50 (Low)</span>
+                      <span>1.50 (Typical Winter)</span>
+                      <span>2.55 (2016/17 Peak)</span>
+                      <span>3.00</span>
                     </div>
                   </div>
 
-                  {/* Rainfall Input */}
-                  <div className="bg-[#fcfbf9] border border-[#2a473d]/10 rounded-xl p-4 shadow-sm">
-                    <div className="flex justify-between items-center mb-1.5">
-                      <label className="text-xs font-bold text-[#2a473d] uppercase tracking-wide flex items-center gap-1.5">
+                  {/* Rainfall Sensitivity Context Note */}
+                  <div className="bg-[#fcfbf9] border border-[#2a473d]/10 rounded-xl p-4 shadow-sm flex flex-col justify-between gap-2">
+                    <div className="flex justify-between items-center gap-2">
+                      <span className="text-xs font-bold text-[#2a473d] uppercase tracking-wide flex items-center gap-1.5">
                         <Wind className="w-3.5 h-3.5 text-[#bda373]" />
-                        Antecedent Monthly Rainfall
-                      </label>
-                      <span className="text-xs font-mono font-bold text-[#2a473d] bg-[#2a473d]/5 px-2 py-0.5 rounded">
-                        {rainfallInput} mm
+                        Poverty Bottom Rainfall (Context)
+                      </span>
+                      <span className="text-[10px] font-mono font-bold text-stone-600 bg-stone-100 px-2 py-0.5 rounded whitespace-nowrap">
+                        15 – 94 mm / interval
                       </span>
                     </div>
-                    <input 
-                      type="range"
-                      min="10"
-                      max="150"
-                      step="5"
-                      value={rainfallInput}
-                      onChange={(e) => setRainfallInput(parseInt(e.target.value))}
-                      className="w-full h-1.5 bg-[#e6e3dd] rounded-lg appearance-none cursor-pointer accent-[#2a473d]"
-                    />
-                    <div className="flex justify-between text-[9px] text-stone-400 font-bold mt-1">
-                      <span>10 mm (Dry Period)</span>
-                      <span>60 mm (Normal)</span>
-                      <span>150 mm (Heavy Storms)</span>
+                    <div className="text-[10px] leading-snug text-stone-600 bg-stone-100/80 border border-stone-200 rounded-lg px-2.5 py-1.5">
+                      <span className="font-bold text-[#2a473d]">Exploratory test only</span> — rainfall excluded from operational forecast due to non-significance on n = 7 (Adj R² +0.15%, p = 0.37).
                     </div>
                   </div>
 
@@ -1423,26 +1426,26 @@ export default function ProjectsSection() {
                   <div className="flex flex-col md:flex-row items-center justify-between gap-6">
                     <div className="text-left space-y-1.5 flex-1">
                       <span className="text-[9px] font-bold text-[#4a6b5d] uppercase tracking-wider block">Real-time Geomorphic Failure Forecast</span>
-                      <h4 className="text-sm font-display font-bold text-[#1b2421]">Climate-Driven Predictive Linear Equation</h4>
+                      <h4 className="text-sm font-display font-bold text-[#1b2421]">Wave-Only 1-Period Lag Forecasting Equation</h4>
                       <p className="text-xs text-stone-500 leading-normal">
-                        Based on a multivariate lag regression of <strong>Cliff Toe wave energy (t)</strong> and <strong>Rainfall (t)</strong>, forecasting the 3D volume of geomorphic cliff retreat in the <strong>following period (t+1)</strong>.
+                        Calibrated 1-period lag regression of <strong>Cliff-Toe Excess Wave Energy (t)</strong> (<span className="font-mono text-[#2a473d] font-semibold">Erosion(t+1) = 18.12 × Energy(t) + 3.82</span>), forecasting 3D volumetric cliff retreat in the <strong>following survey interval (t+1)</strong>.
                       </p>
-                      <div className={`text-[10px] font-bold px-3 py-1.5 rounded-lg border mt-2 ${bivariateMetrics.dangerColor}`}>
-                        <span className="block uppercase tracking-wider font-extrabold mb-0.5">{bivariateMetrics.dangerRating}</span>
-                        <span>{bivariateMetrics.description}</span>
+                      <div className={`text-[10px] font-bold px-3 py-2 rounded-lg border mt-2 ${waveForecastMetrics.statusColor}`}>
+                        <span className="block uppercase tracking-wider font-extrabold mb-0.5">{waveForecastMetrics.statusTitle}</span>
+                        <span className="font-medium leading-relaxed">{waveForecastMetrics.statusMessage}</span>
                       </div>
                     </div>
 
-                    <div className="flex gap-4 shrink-0 text-center items-center">
-                      <div className="bg-[#2a473d]/5 px-4 py-3 rounded-xl border border-[#2a473d]/10 w-28 sm:w-32">
-                        <span className="block text-[8px] text-stone-500 font-bold uppercase tracking-wider">Simple Model</span>
-                        <span className="block text-xl sm:text-2xl font-bold text-stone-600 font-mono mt-0.5">{bivariateMetrics.predictedSimple}</span>
-                        <span className="block text-[8px] text-stone-400 font-semibold mt-0.5">m³ (Wave Only)</span>
+                    <div className="flex flex-col sm:flex-row gap-3 shrink-0 text-center items-stretch">
+                      <div className="bg-[#2a473d] px-4 py-3 rounded-xl border border-[#bda373]/25 min-w-[144px] shadow-md flex flex-col justify-center">
+                        <span className="block text-[8px] text-[#bda373] font-bold uppercase tracking-wider">Predicted Erosion (t+1)</span>
+                        <span className="block text-2xl sm:text-3xl font-extrabold text-white font-mono mt-0.5">{waveForecastMetrics.predicted}</span>
+                        <span className="block text-[8px] text-[#bda373] font-bold mt-0.5">m³ (Wave-Only 1-Period Lag)</span>
                       </div>
-                      <div className="bg-[#2a473d] px-4 py-3 rounded-xl border border-[#bda373]/20 w-32 sm:w-36 shadow-md">
-                        <span className="block text-[8px] text-[#bda373] font-bold uppercase tracking-wider">Combined Model</span>
-                        <span className="block text-2xl sm:text-3xl font-extrabold text-white font-mono mt-0.5">{bivariateMetrics.predictedCombined}</span>
-                        <span className="block text-[8px] text-[#bda373] font-extrabold mt-0.5">m³ (Multivariate)</span>
+                      <div className="bg-[#2a473d]/5 px-4 py-3 rounded-xl border border-[#2a473d]/10 min-w-[144px] flex flex-col justify-center">
+                        <span className="block text-[8px] text-stone-500 font-bold uppercase tracking-wider">Expected Range (± MAE)</span>
+                        <span className="block text-base sm:text-lg font-extrabold text-[#2a473d] font-mono mt-1">{waveForecastMetrics.rangeLow} – {waveForecastMetrics.rangeHigh}</span>
+                        <span className="block text-[8px] text-stone-500 font-semibold mt-0.5">m³ (±5.90 m³ MAE)</span>
                       </div>
                     </div>
                   </div>
@@ -1538,22 +1541,25 @@ export default function ProjectsSection() {
                         <div className="absolute left-0 right-0 border-t border-stone-100 top-[75%] h-0" />
 
                         {/* Bar 1: No Lag */}
-                        <div className="flex flex-col items-center w-20 group relative h-full justify-end">
+                        <div className="flex flex-col items-center w-24 group relative h-full justify-end">
                           <span className="text-[10px] font-mono font-bold text-stone-500 mb-1">1.17%</span>
                           <div className="w-12 bg-stone-300 rounded-t-md transition-all duration-300 group-hover:opacity-80" style={{ height: "2%" }} />
                           <span className="text-[9px] font-bold text-stone-500 mt-2">Same-Period</span>
                         </div>
 
                         {/* Bar 2: 1-Period Lag */}
-                        <div className="flex flex-col items-center w-20 group relative h-full justify-end">
+                        <div className="flex flex-col items-center w-24 group relative h-full justify-end">
                           <span className="text-[10px] font-mono font-extrabold text-[#2a473d] mb-1">66.69%</span>
                           <div className="w-12 bg-[#2a473d] border-2 border-[#bda373] rounded-t-md transition-all duration-300 group-hover:opacity-80 shadow-md" style={{ height: "67%" }} />
                           <span className="text-[9px] font-extrabold text-[#2a473d] mt-2">1-Period Lag</span>
                         </div>
 
                         {/* Bar 3: 2-Period Lag */}
-                        <div className="flex flex-col items-center w-20 group relative h-full justify-end">
-                          <span className="text-[10px] font-mono font-bold text-stone-500 mb-1">17.18%</span>
+                        <div className="flex flex-col items-center w-28 group relative h-full justify-end text-center">
+                          <span className="text-[10px] font-mono font-bold text-stone-500 leading-tight mb-1">
+                            17.18%
+                            <span className="block text-[8px] font-normal text-stone-400">(negative, r = −0.41)</span>
+                          </span>
                           <div className="w-12 bg-stone-400 rounded-t-md transition-all duration-300 group-hover:opacity-80" style={{ height: "17%" }} />
                           <span className="text-[9px] font-bold text-stone-500 mt-2">2-Period Lag</span>
                         </div>
@@ -1562,13 +1568,13 @@ export default function ProjectsSection() {
                       <div className="w-full md:w-1/3 text-left space-y-2 text-xs text-stone-700 leading-relaxed bg-stone-50 p-4 rounded-xl border border-stone-100">
                         <span className="block font-bold text-[#2a473d] uppercase tracking-wider text-[9px]">Delayed Geomorphic Trigger</span>
                         <p>
-                          Our <strong>1-period lag model (R² = 66.69%)</strong> is highly significant, proving that wave energy progressively weakens the chalk structure for up to 30 days before visual rockfalls and collapses occur. Instantaneous correlations are effectively non-existent.
+                          The <strong>1-period lag (R² = 66.69%, p = 0.025, n = 7)</strong> strongly outperforms both same-period (1.17%) and 2-period lag (17.18%, negative correlation r = −0.41, n = 6). This supports a delayed geomorphic response across consecutive 18–43 day survey intervals rather than instantaneous collapse.
                         </p>
                       </div>
                     </div>
                   )}
 
-                  {/* Tab 2: Multivariate Improvement SVG Chart */}
+                  {/* Tab 2: Multivariate Sensitivity Check SVG Chart */}
                   {energyModelTab === "multivariate" && (
                     <div className="p-5 flex flex-col md:flex-row items-center gap-6 bg-white">
                       <div className="w-full md:w-2/3 h-48 flex items-end justify-around border-b border-stone-300 pb-2 relative">
@@ -1577,32 +1583,38 @@ export default function ProjectsSection() {
                         <div className="absolute left-0 right-0 border-t border-stone-100 top-[50%] h-0" />
                         <div className="absolute left-0 right-0 border-t border-stone-100 top-[75%] h-0" />
 
-                        {/* Bar 1: Wave Only */}
-                        <div className="flex flex-col items-center w-24 group relative h-full justify-end">
-                          <span className="text-[10px] font-mono font-bold text-stone-600 mb-1">66.69%</span>
-                          <div className="w-14 bg-stone-400 rounded-t-md transition-all duration-300 group-hover:opacity-80" style={{ height: "66.7%" }} />
-                          <span className="text-[9px] font-bold text-stone-500 mt-2">Wave Energy Only</span>
+                        {/* Bar 1: Wave Only (Selected) */}
+                        <div className="flex flex-col items-center w-28 group relative h-full justify-end text-center">
+                          <span className="text-[10px] font-mono font-extrabold text-[#2a473d] leading-tight mb-1">
+                            66.69%
+                            <span className="block text-[8px] font-semibold text-emerald-700">Adj R² 60.03%</span>
+                          </span>
+                          <div className="w-14 bg-[#2a473d] border-2 border-[#bda373] rounded-t-md transition-all duration-300 group-hover:opacity-80 shadow-md" style={{ height: "66.7%" }} />
+                          <span className="text-[9px] font-extrabold text-[#2a473d] mt-2">Wave Only (Selected)</span>
                         </div>
 
                         {/* Bar 2: Rainfall Only */}
-                        <div className="flex flex-col items-center w-24 group relative h-full justify-end">
+                        <div className="flex flex-col items-center w-24 group relative h-full justify-end text-center">
                           <span className="text-[10px] font-mono font-bold text-stone-500 mb-1">0.06%</span>
-                          <div className="w-14 bg-stone-300 rounded-t-md transition-all duration-300 group-hover:opacity-80" style={{ height: "0.5%" }} />
+                          <div className="w-14 bg-stone-300 rounded-t-md transition-all duration-300 group-hover:opacity-80" style={{ height: "1%" }} />
                           <span className="text-[9px] font-bold text-stone-500 mt-2">Rainfall Only</span>
                         </div>
 
-                        {/* Bar 3: Combined Model */}
-                        <div className="flex flex-col items-center w-24 group relative h-full justify-end">
-                          <span className="text-[10px] font-mono font-extrabold text-[#2a473d] mb-1">73.45%</span>
-                          <div className="w-14 bg-[#2a473d] border-2 border-[#bda373] rounded-t-md transition-all duration-300 group-hover:opacity-80 shadow-md animate-pulse" style={{ height: "73.5%" }} />
-                          <span className="text-[9px] font-extrabold text-[#2a473d] mt-2">Combined Model</span>
+                        {/* Bar 3: Combined Exploratory */}
+                        <div className="flex flex-col items-center w-28 group relative h-full justify-end text-center">
+                          <span className="text-[10px] font-mono font-bold text-stone-600 leading-tight mb-1">
+                            73.45%
+                            <span className="block text-[8px] font-normal text-stone-400">Adj R² 60.18% (p=0.37)</span>
+                          </span>
+                          <div className="w-14 bg-stone-400/80 border border-dashed border-stone-500 rounded-t-md transition-all duration-300 group-hover:opacity-80" style={{ height: "73.5%" }} />
+                          <span className="text-[9px] font-bold text-stone-500 mt-2">Combined (Exploratory)</span>
                         </div>
                       </div>
 
                       <div className="w-full md:w-1/3 text-left space-y-2 text-xs text-stone-700 leading-relaxed bg-stone-50 p-4 rounded-xl border border-stone-100">
-                        <span className="block font-bold text-[#2a473d] uppercase tracking-wider text-[9px]">Rainfall Influence</span>
+                        <span className="block font-bold text-[#2a473d] uppercase tracking-wider text-[9px]">Rainfall Sensitivity Check</span>
                         <p>
-                          While <strong>monthly rainfall alone (R² = 0.06%)</strong> holds zero predictive value, combining it with wave energy adds a highly valuable <strong>+6.76% accuracy increase (Combined R² = 73.45%)</strong>. Heavy rain infiltrates the chalk fractures, building pore-water pressure and expediting mechanical failures.
+                          Rainfall alone shows virtually no 1-period lag relationship (<strong>R² = 0.06%</strong>). Adding rainfall to wave energy lifts unadjusted R² by +6.76% (to 73.45%), but <strong>Adjusted R² changes by only +0.15% (60.03% → 60.18%, partial p = 0.37)</strong> on n = 7 intervals. Because the partial effect is not statistically significant (and is skewed by one wet, moderate-erosion winter interval), wave energy alone is retained pending multi-year rainfall data.
                         </p>
                       </div>
                     </div>
@@ -1613,10 +1625,10 @@ export default function ProjectsSection() {
                     <div className="p-5 flex flex-col md:flex-row items-center gap-6 bg-white">
                       <div className="w-full md:w-2/3 h-48 border-b border-l border-stone-300 relative px-4 pb-2">
                         {/* Legend */}
-                        <div className="absolute top-2 right-2 text-[8px] font-mono text-stone-400 font-bold bg-stone-100 p-1.5 rounded flex flex-col gap-1 z-10">
-                          <span className="flex items-center gap-1"><span className="w-2 h-2 bg-[#2a473d] inline-block rounded-full"></span>Actual Thesis Points</span>
-                          <span className="flex items-center gap-1"><span className="w-3.5 h-0.5 bg-stone-400 border-t border-dashed inline-block"></span>Regression Line</span>
-                          <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 bg-[#bda373] inline-block rounded-full border border-white shadow-sm"></span>Your Parameter Marker</span>
+                        <div className="absolute top-2 right-2 text-[8px] font-mono text-stone-500 font-bold bg-stone-100 p-1.5 rounded flex flex-col gap-1 z-10">
+                          <span className="flex items-center gap-1"><span className="w-2 h-2 bg-[#2a473d] inline-block rounded-full"></span>Observed Intervals (n = 7)</span>
+                          <span className="flex items-center gap-1"><span className="w-3.5 h-0.5 bg-stone-400 border-t border-dashed inline-block"></span>18.12 × Energy + 3.82</span>
+                          <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 bg-[#bda373] inline-block rounded-full border border-white shadow-sm"></span>Slider Forecast Marker</span>
                         </div>
 
                         {/* Y Axis Guide labels */}
@@ -1625,19 +1637,18 @@ export default function ProjectsSection() {
 
                         {/* SVG Regression Line */}
                         <svg className="absolute inset-0 w-full h-full overflow-visible" preserveAspectRatio="none">
-                          {/* Regression Line: y = mx + b */}
-                          {/* x=0 corresponds to left, x=3.0 corresponds to right */}
-                          {/* y=0 corresponds to bottom, y=70 corresponds to top */}
+                          {/* Exact 1-Period Lag Regression Line: y = 18.12x + 3.82 */}
+                          {/* x=0.50 -> y=12.88 (x1=16.67%, y1=81.60%); x=3.00 -> y=58.18 (x2=100%, y2=16.89%) */}
                           <line 
-                            x1="16.6%" 
-                            y1="85%" 
-                            x2="90%" 
-                            y2="10%" 
-                            className="stroke-stone-400 stroke-2 stroke-dasharray"
+                            x1="16.67%" 
+                            y1="81.6%" 
+                            x2="100%" 
+                            y2="16.89%" 
+                            className="stroke-stone-400 stroke-2"
                             style={{ strokeDasharray: "4,4" }}
                           />
 
-                          {/* Render actual data points from thesis */}
+                          {/* Render observed 7 lagged survey intervals from dissertation */}
                           {[
                             { x: 0.75, y: 19.31 },
                             { x: 0.90, y: 20.33 },
@@ -1656,19 +1667,22 @@ export default function ProjectsSection() {
                                 cy={posY} 
                                 r="4" 
                                 className="fill-[#2a473d] stroke-[#fcfbf9] stroke-1 hover:r-6 transition-all" 
-                                title={`Actual: Energy ${pt.x}, Erosion ${pt.y}m³`}
-                              />
+                              >
+                                <title>{`Observed: Energy ${pt.x} MJ/m², Erosion ${pt.y} m³`}</title>
+                              </circle>
                             );
                           })}
 
-                          {/* Interactive User Marker */}
+                          {/* Interactive User Marker (aligned exactly to 18.12 * x + 3.82) */}
                           {(() => {
-                            const calculatedY = parseFloat(bivariateMetrics.predictedCombined);
+                            const calculatedY = waveForecastMetrics.predictedValue;
                             const posX = `${(waveEnergyInput / 3.0) * 100}%`;
                             const posY = `${100 - (calculatedY / 70) * 100}%`;
                             return (
                               <g key="interactive-marker">
-                                <circle cx={posX} cy={posY} r="5" className="fill-[#bda373] stroke-white stroke-2" />
+                                <circle cx={posX} cy={posY} r="5.5" className="fill-[#bda373] stroke-white stroke-2">
+                                  <title>{`Forecast: ${waveEnergyInput.toFixed(2)} MJ/m² → ${waveForecastMetrics.predicted} m³`}</title>
+                                </circle>
                               </g>
                             );
                           })()}
@@ -1678,7 +1692,7 @@ export default function ProjectsSection() {
                       <div className="w-full md:w-1/3 text-left space-y-2 text-xs text-stone-700 leading-relaxed bg-stone-50 p-4 rounded-xl border border-stone-100">
                         <span className="block font-bold text-[#2a473d] uppercase tracking-wider text-[9px]">Regression Visualization</span>
                         <p>
-                          Observe how dragging the energy and rainfall sliders dynamically shifts the golden parameter marker along our empirical predictive linear gradient. The points represents real survey findings from her thesis.
+                          The plotted points represent the 7 lagged survey intervals from my dissertation (Oct 2016 – May 2017) against the verified 1-period lag line (<strong>18.12 × Energy + 3.82; MAE = 5.90 m³</strong>).
                         </p>
                       </div>
                     </div>
@@ -1722,13 +1736,13 @@ export default function ProjectsSection() {
                       {zoomedProject === "commercial-app" && "Detailed Environmental Due Diligence Inspection: Illustrative Parcel TR2060 6346 (OS Sheet TR26SW)"}
                       {zoomedProject === "technical-app" && "Volumetric Erosion Ledger — Telscombe Cliffs Zone B (AOI: 154 m × 8.2 m)"}
                       {zoomedProject === "wave-energy-app" && "Hydrodynamic Wave Energy Proxy & Lagged Regression Ledger — Telscombe Cliffs"}
-                      {zoomedProject === "energy-analytics" && "Multivariate Regression & Climate Predictive Model — Sussex Dissertation"}
+                      {zoomedProject === "energy-analytics" && "Lagged Erosion Prediction & Model Selection Ledger — Telscombe Cliffs"}
                     </h3>
                     <p className="text-[10px] sm:text-xs text-stone-300 font-mono">
                       {zoomedProject === "commercial-app" && "Target Grid CRS: British National Grid (EPSG:27700) | Buffer Clearance: Statutory"}
                       {zoomedProject === "technical-app" && "Assumed Survey Error: 0.05 m | Uniform LoD: ±0.07 m (1-sigma, approx. 68% confidence)"}
                       {zoomedProject === "wave-energy-app" && "Seaford Wave Buoy (30-min) & Newhaven Tide Gauge (15-min) | Unified Sept 2016 – May 2017 (253 days) | Threshold: > 3.2 m ODN"}
-                      {zoomedProject === "energy-analytics" && "Multivariate R²: 73.45% | Standard Predictive Model | Residual Mean Error: 5.90 m³"}
+                      {zoomedProject === "energy-analytics" && "Selected Wave-Only Model: R² = 66.69% (p = 0.025) | Adjusted R² = 60.03% | MAE = 5.90 m³"}
                     </p>
                   </div>
                 </div>
@@ -1958,83 +1972,138 @@ export default function ProjectsSection() {
                       <div className="flex items-center justify-between border-b border-[#2a473d]/5 pb-2">
                         <span className="font-bold text-xs text-[#2a473d] uppercase tracking-wider flex items-center gap-1.5">
                           <Cpu className="w-4 h-4 text-[#bda373]" />
-                          Bivariate Least-Squares Linear Regression Formulation
+                          Simple Linear Regression Formulation (1-Period Lag, Verified)
                         </span>
                         <span className="text-[10px] bg-emerald-100 text-emerald-800 font-extrabold px-2 py-0.5 rounded">
-                          R² = 73.45% (Verified)
+                          R² = 66.69% (p = 0.025)
                         </span>
                       </div>
 
-                      {/* Formula display */}
+                      {/* Verified Wave-Only Formula Display */}
                       <div className="bg-stone-100 rounded-lg p-4 border border-stone-200">
                         <span className="block text-[10px] font-bold text-[#2a473d] uppercase tracking-wider mb-1">
-                          Empirical Predictive Geomorphic Equation:
+                          Selected Operational Forecasting Equation (EnergyRanges6 Page 2):
                         </span>
                         <div className="font-mono text-xs text-[#2a473d] bg-white p-3 rounded-md border border-[#2a473d]/10 text-center select-all font-bold">
-                          Erosion Vol (t+1) = 17.65 * WaveEnergy (t) + 0.125 * Rainfall (t) + 1.15
+                          Erosion Vol (t+1) = 18.12 × CliffToeEnergy(t) + 3.82
                         </div>
-                        <div className="mt-3 grid grid-cols-3 gap-2 text-center text-[9px] font-mono text-stone-500 font-bold">
-                          <div>
-                            <span className="block text-[#2a473d]">Slope Coefficient 1</span>
-                            <span className="block text-xs text-stone-700 font-extrabold mt-0.5">17.65</span>
+                        <div className="mt-3 grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-[9px] font-mono text-stone-500 font-bold">
+                          <div className="bg-white/80 py-1.5 px-2 rounded border border-stone-200/70">
+                            <span className="block text-[#2a473d]">Slope</span>
+                            <span className="block text-xs text-stone-800 font-extrabold mt-0.5">18.12</span>
                           </div>
-                          <div>
-                            <span className="block text-[#2a473d]">Slope Coefficient 2</span>
-                            <span className="block text-xs text-stone-700 font-extrabold mt-0.5">0.125</span>
-                          </div>
-                          <div>
+                          <div className="bg-white/80 py-1.5 px-2 rounded border border-stone-200/70">
                             <span className="block text-[#2a473d]">Intercept</span>
-                            <span className="block text-xs text-stone-700 font-extrabold mt-0.5">1.15</span>
+                            <span className="block text-xs text-stone-800 font-extrabold mt-0.5">3.82</span>
+                          </div>
+                          <div className="bg-white/80 py-1.5 px-2 rounded border border-stone-200/70">
+                            <span className="block text-[#2a473d]">R²</span>
+                            <span className="block text-xs text-stone-800 font-extrabold mt-0.5">66.69%</span>
+                          </div>
+                          <div className="bg-white/80 py-1.5 px-2 rounded border border-stone-200/70">
+                            <span className="block text-[#2a473d]">p-Value</span>
+                            <span className="block text-xs text-emerald-700 font-extrabold mt-0.5">0.025</span>
                           </div>
                         </div>
                       </div>
 
-                      {/* Statistical Summary Grid */}
-                      <div className="overflow-x-auto border border-stone-200 rounded-lg bg-stone-50">
-                        <table className="w-full text-left text-[10px] font-mono border-collapse">
-                          <thead>
-                            <tr className="bg-stone-100 text-[#2a473d] border-b border-stone-200 font-bold">
-                              <th className="p-2">Variable</th>
-                              <th className="p-2">Coefficient</th>
-                              <th className="p-2">Std Error</th>
-                              <th className="p-2">t-Statistic</th>
-                              <th className="p-2">p-Value</th>
-                            </tr>
-                          </thead>
-                          <tbody>
-                            <tr className="border-b border-stone-100 bg-white">
-                              <td className="p-2 font-bold text-[#2a473d]">Intercept (Constant)</td>
-                              <td className="p-2 text-stone-700 font-bold">1.15</td>
-                              <td className="p-2 text-stone-500">0.450</td>
-                              <td className="p-2 text-stone-600">2.56</td>
-                              <td className="p-2 text-emerald-600 font-bold">0.038 *</td>
-                            </tr>
-                            <tr className="border-b border-stone-100 bg-white">
-                              <td className="p-2 font-bold text-[#2a473d]">Wave Energy (MJ/m²)</td>
-                              <td className="p-2 text-stone-700 font-bold">17.65</td>
-                              <td className="p-2 text-stone-500">1.820</td>
-                              <td className="p-2 text-stone-600">9.70</td>
-                              <td className="p-2 text-emerald-600 font-bold">&lt; 0.001 ***</td>
-                            </tr>
-                            <tr className="bg-white">
-                              <td className="p-2 font-bold text-[#2a473d]">Rainfall (mm)</td>
-                              <td className="p-2 text-stone-700 font-bold">0.125</td>
-                              <td className="p-2 text-stone-500">0.040</td>
-                              <td className="p-2 text-stone-600">3.12</td>
-                              <td className="p-2 text-emerald-600 font-bold">0.012 **</td>
-                            </tr>
-                          </tbody>
-                        </table>
+                      {/* Verified Table A: Selected Operational Model */}
+                      <div className="space-y-2">
+                        <span className="block text-[10px] font-bold text-[#2a473d] uppercase tracking-wider">
+                          Selected Operational Model (1-Period Lag, Wave Energy Only, n = 7, df = 5)
+                        </span>
+                        <div className="overflow-x-auto border border-stone-200 rounded-lg bg-stone-50">
+                          <table className="w-full text-left text-[10px] font-mono border-collapse">
+                            <thead>
+                              <tr className="bg-stone-100 text-[#2a473d] border-b border-stone-200 font-bold">
+                                <th className="p-2">Variable</th>
+                                <th className="p-2">Coefficient</th>
+                                <th className="p-2">Std Error</th>
+                                <th className="p-2">t-Statistic</th>
+                                <th className="p-2">p-Value</th>
+                                <th className="p-2 font-sans">Interpretation</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              <tr className="border-b border-stone-100 bg-white">
+                                <td className="p-2 font-bold text-[#2a473d]">Intercept (Constant)</td>
+                                <td className="p-2 text-stone-700 font-bold">3.82</td>
+                                <td className="p-2 text-stone-500">9.09</td>
+                                <td className="p-2 text-stone-600">0.42</td>
+                                <td className="p-2 text-stone-500">0.692</td>
+                                <td className="p-2 font-sans text-stone-600">Baseline background loss (not significantly different from 0)</td>
+                              </tr>
+                              <tr className="bg-white">
+                                <td className="p-2 font-bold text-[#2a473d]">Cliff-Toe Energy (t) (MJ/m²)</td>
+                                <td className="p-2 text-stone-700 font-bold">18.12</td>
+                                <td className="p-2 text-stone-500">5.73</td>
+                                <td className="p-2 text-stone-600">3.16</td>
+                                <td className="p-2 text-emerald-700 font-bold">0.025</td>
+                                <td className="p-2 font-sans text-stone-700 font-medium">Statistically significant predictor (p &lt; 0.05)</td>
+                              </tr>
+                            </tbody>
+                          </table>
+                        </div>
+                        <div className="text-[9.5px] font-mono text-stone-600 bg-stone-100/90 border border-stone-200 rounded-md px-3 py-1.5 text-center">
+                          R² = 66.69% | Adjusted R² = 60.03% | F(1, 5) = 10.01 | p = 0.0250 | MAE = 5.90 m³ (16.9%) | Spearman r<sub>s</sub> = 0.893 (p = 0.007)
+                        </div>
                       </div>
 
-                      {/* Adjusted Output Panel based on current state */}
+                      {/* Verified Table B: Model Selection Check */}
+                      <div className="space-y-2">
+                        <span className="block text-[10px] font-bold text-[#2a473d] uppercase tracking-wider">
+                          Model Selection Check — Why Rainfall Was Not Retained (n = 7)
+                        </span>
+                        <div className="overflow-x-auto border border-stone-200 rounded-lg bg-stone-50">
+                          <table className="w-full text-left text-[9.5px] font-mono border-collapse">
+                            <thead>
+                              <tr className="bg-stone-100 text-[#2a473d] border-b border-stone-200 font-bold">
+                                <th className="p-2 font-sans">Candidate 1-Period Lag Model</th>
+                                <th className="p-2 text-center">k</th>
+                                <th className="p-2">Unadj. R²</th>
+                                <th className="p-2">Adjusted R²</th>
+                                <th className="p-2">Overall Model p</th>
+                                <th className="p-2 font-sans">Decision</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              <tr className="border-b border-stone-100 bg-emerald-50/40">
+                                <td className="p-2 font-sans font-bold text-[#2a473d]">Wave Energy Only (Retained)</td>
+                                <td className="p-2 text-center font-bold">1</td>
+                                <td className="p-2 font-bold text-[#2a473d]">66.69%</td>
+                                <td className="p-2 font-bold text-[#2a473d]">60.03%</td>
+                                <td className="p-2 font-bold text-emerald-700">0.025 (Significant)</td>
+                                <td className="p-2 font-sans font-bold text-emerald-800">Selected (parsimonious)</td>
+                              </tr>
+                              <tr className="border-b border-stone-100 bg-white">
+                                <td className="p-2 font-sans text-stone-600">Rainfall Only</td>
+                                <td className="p-2 text-center text-stone-500">1</td>
+                                <td className="p-2 text-stone-500">0.06%</td>
+                                <td className="p-2 text-stone-500">-19.93%</td>
+                                <td className="p-2 text-stone-500">0.957 (Not sig.)</td>
+                                <td className="p-2 font-sans text-stone-500">Rejected</td>
+                              </tr>
+                              <tr className="bg-white">
+                                <td className="p-2 font-sans text-stone-700">Wave Energy + Rainfall</td>
+                                <td className="p-2 text-center text-stone-600">2</td>
+                                <td className="p-2 text-stone-600">73.45% (+6.76%)</td>
+                                <td className="p-2 text-stone-600">60.18% (+0.15%)</td>
+                                <td className="p-2 text-amber-700">0.070 (Partial rain p = 0.37)</td>
+                                <td className="p-2 font-sans text-amber-800 font-semibold">Exploratory only (overfits n = 7)</td>
+                              </tr>
+                            </tbody>
+                          </table>
+                        </div>
+                      </div>
+
+                      {/* Dynamic Modal Real-time Result */}
                       <div className="bg-stone-50 p-3.5 rounded-lg border border-stone-200 flex justify-between items-center text-xs">
                         <div className="space-y-0.5 text-left">
-                          <span className="block text-[9px] font-bold text-stone-400 uppercase tracking-wider">Dynamic Modal Real-time Result</span>
-                          <span className="block font-bold text-[#1b2421]">Adjusted Model Volumetric Loss:</span>
+                          <span className="block text-[9px] font-bold text-stone-400 uppercase tracking-wider">Dynamic Modal Real-time Result (at {waveEnergyInput.toFixed(2)} MJ/m²)</span>
+                          <span className="block font-bold text-[#1b2421]">Wave-Only Forecast (±5.90 m³ MAE: {waveForecastMetrics.rangeLow} – {waveForecastMetrics.rangeHigh} m³):</span>
                         </div>
                         <div className="text-right">
-                          <span className="text-xl font-mono font-extrabold text-[#2a473d]">{bivariateMetrics.predictedCombined} m³</span>
+                          <span className="text-xl font-mono font-extrabold text-[#2a473d]">{waveForecastMetrics.predicted} m³</span>
                         </div>
                       </div>
 
@@ -2054,6 +2123,11 @@ export default function ProjectsSection() {
                         <>
                           <span className="block font-bold text-[#1b2421]">Dissertation Wave-Energy Automation Summary</span>
                           <span className="block text-[#1b2421]/75 mt-1">Methodological summary of Isabella McInnes&apos;s BSc Geography dissertation wave-energy dataset and its post-dissertation Python automation port.</span>
+                        </>
+                      ) : zoomedProject === "energy-analytics" ? (
+                        <>
+                          <span className="block font-bold text-[#1b2421]">Excel Model Selection &amp; Validation Summary</span>
+                          <span className="block text-[#1b2421]/75 mt-1">Extension of Isabella McInnes&apos;s BSc Geography dissertation dataset (University of Sussex) using EnergyRanges6 Excel analysis.</span>
                         </>
                       ) : (
                         <>
@@ -2120,12 +2194,12 @@ export default function ProjectsSection() {
                       {zoomedProject === "energy-analytics" && (
                         <>
                           <div className="bg-white p-4 rounded-lg border border-[#2a473d]/5">
-                            <h5 className="font-bold text-[#2a473d] mb-1 uppercase tracking-wider text-[10px]">1. Synergistic Marine &amp; Climatic Triggers</h5>
-                            <p>While rainfall has no direct synchronous correlation with erosion when modeled in isolation, its introduction to the wave energy model unlocks a massive predictive leap. Rain water acts as a lubricant and weight burden, infiltrating joint fractures and dissolving chalk matrices, while waves undercut the cliff toe, creating a joint mechanical tipping point.</p>
+                            <h5 className="font-bold text-[#2a473d] mb-1 uppercase tracking-wider text-[10px]">1. Model Selection &amp; Rainfall Sensitivity</h5>
+                            <p>While rainfall infiltration and pore-water pressure can theoretically accelerate chalk weathering, testing Poverty Bottom rainfall alongside cliff-toe wave energy on this single-winter series (n = 7) showed no statistically significant gain (<strong>Adjusted R²: 60.03% → 60.18%, partial p = 0.37</strong>). Retaining the simpler Wave-Only model avoids overfitting.</p>
                           </div>
                           <div className="bg-white p-4 rounded-lg border border-[#2a473d]/5">
-                            <h5 className="font-bold text-[#2a473d] mb-1 uppercase tracking-wider text-[10px]">2. Geotechnical Validation &amp; Error Boundaries</h5>
-                            <p>Applying least-squares multivariate modelling on 1-month lagged parameters generates our final equation. This bivariate model achieves an extremely robust **R² of 73.45%** and a Mean Absolute Error of **5.90 m³**. This provides a reliable predictive tool for planning coastal engineering defenses and municipal safety buffers.</p>
+                            <h5 className="font-bold text-[#2a473d] mb-1 uppercase tracking-wider text-[10px]">2. Predictive Accuracy &amp; Caveats</h5>
+                            <p>The verified 1-period lag wave model (<strong>Erosion(t+1) = 18.12 × Energy(t) + 3.82</strong>) achieves <strong>R² = 66.69% (p = 0.025)</strong> and a Mean Absolute Error of <strong>5.90 m³ (16.9%)</strong>. Predictions are most reliable within the observed calibration range (0.50 – 2.55 MJ/m²); multi-year UAV and rainfall monitoring is required before operational engineering use.</p>
                           </div>
                         </>
                       )}
