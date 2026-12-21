@@ -38,11 +38,11 @@ export const PROJECTS: Project[] = [
     id: "wave-energy-app",
     title: "Project 3: Wave Energy & Lagged Regression Automation",
     subtitle: "Wave Energy Proxy & Lagged Regression Automation Engine",
-    focus: "Data Science, Remote Sensing Error Propagation & Automated Hydrodynamic Proxies",
-    objective: "To automate the calculation of cumulative excess wave energy (Ωe) above the critical geomorphic threshold (3.2m ODN) and run the lagged regression models.",
-    tools: ["Python (pandas, numpy, scipy, matplotlib)", "ArcPy / QGIS Python API", "Linear Regression Engine"],
-    process: "Developed an AI Python script that imports raw 15-minute wave buoy heights (Hs) and 30-minute tide gauge elevations (Sl), aligns their timestamps, filters periods exceeding the critical 3.2m ODN geomorphic threshold, integrates the excess wave energy over monthly survey intervals, and computes the 1-period temporal lag correlation.",
-    impact: "Eliminated manual spreadsheet aligning of over 17,000 data rows, reduced calculation error, and verified the delayed geomorphic response theory.",
+    focus: "Data Automation & Hydrodynamic Time-Series Modelling (Dissertation Extension)",
+    objective: "To automate the calculation of cumulative excess wave energy (Ωe) above the critical geomorphic threshold (3.2 m ODN) and reproduce the 1-period lagged regression model in Python.",
+    tools: ["Python (pandas, numpy, scipy)", "Time-Series Alignment", "Lagged Linear Regression"],
+    process: "Developed a deterministic Python pipeline (post-dissertation automation of my Excel workflow) that imports raw 30-minute Seaford wave buoy heights (Hs) and 15-minute Newhaven tide gauge levels (Sl), converts Chart Datum to ODN (-3.52 m), aligns timestamps with a nearest-neighbour tolerance join, computes excess wave energy above 3.2 m ODN, aggregates totals across the 8 UAV survey intervals, and runs 0- and 1-period lagged linear regression.",
+    impact: "Replaced manual spreadsheet timestamp alignment across 253 days of monitoring (Sept 2016 – May 2017) with a reproducible script, reducing manual copy-paste error and confirming the dissertation's 1-period lagged regression (R² = 0.6669, p = 0.025).",
     visualDescription: "An interactive, syntax-highlighted Python environment executing the wave energy regressor with live-generated Spearman's Rank and R² results."
   },
   {

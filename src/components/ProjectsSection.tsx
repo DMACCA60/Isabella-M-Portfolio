@@ -2,7 +2,7 @@ import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { 
   Layers, Info, Play, RefreshCw, Sliders, Check, MapPin, ShieldAlert, Award, Map as MapIcon, 
   Compass, Terminal, Eye, FileText, ChevronRight, Wind, AlertTriangle, Activity,
-  Maximize2, X, Database, Cpu, Table, Plus, TrendingUp, Shield, ExternalLink
+  Maximize2, X, Database, Cpu, Table, Plus, TrendingUp, Shield, ExternalLink, Download
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { PROJECTS } from '../data';
@@ -227,30 +227,134 @@ export default function ProjectsSection() {
   }, [waveEnergyInput, rainfallInput]);
 
   const runProject4Pipeline = () => {
+    setProject4Tab("stdout");
     setIsProject4Running(true);
-    setProject4ConsoleLogs(["Initializing wave energy automation script...", "Loading pandas, numpy, and scipy modules..."]);
-    
-    let time = 300;
+    setProject4ConsoleLogs([
+      ">>> python wave_energy_regressor.py",
+      "Loading deterministic pandas/numpy/scipy pipeline..."
+    ]);
+
+    const t0 = performance.now();
+
+    // Exact verified EnergyRanges6 monthly totals & constants from wave_energy_regressor.py
+    const RHO_SEAWATER = 1020.0;
+    const GRAVITY = 9.81;
+    const CRITICAL_THRESHOLD_ODN = 3.2;
+    const CRITICAL_ENERGY_J_M2 = 0.125 * RHO_SEAWATER * GRAVITY * (CRITICAL_THRESHOLD_ODN ** 2);
+
+    const VERIFIED_ENERGY_MJ_M2 = [
+      0.74861543, 0.89764698, 2.55167949, 1.84381277,
+      1.08504312, 2.07077158, 0.94427448, 0.49886538
+    ];
+    const VERIFIED_EROSION_M3: (number | null)[] = [
+      null, 19.31, 20.33, 42.64, 28.28, 23.93, 59.37, 16.67
+    ];
+
+    const gammaLanczos = (z: number): number => {
+      const p = [
+        676.5203681218851, -1259.1392167224028, 771.32342877765313,
+        -176.61502916214059, 12.507343278686905, -0.13857109526572012,
+        9.9843695780195716e-6, 1.5056327351493116e-7
+      ];
+      if (z < 0.5) return Math.PI / (Math.sin(Math.PI * z) * gammaLanczos(1 - z));
+      const zm = z - 1;
+      let x = 0.99999999999980993;
+      for (let i = 0; i < p.length; i++) x += p[i] / (zm + i + 1);
+      const t = zm + p.length - 0.5;
+      return Math.sqrt(2 * Math.PI) * Math.pow(t, zm + 0.5) * Math.exp(-t) * x;
+    };
+
+    const twoTailedTPValue = (tVal: number, df: number): number => {
+      const absT = Math.abs(tVal);
+      const coef = gammaLanczos((df + 1) / 2) / (Math.sqrt(df * Math.PI) * gammaLanczos(df / 2));
+      const steps = 4000;
+      const h = absT / steps;
+      const pdf = (u: number) => coef * Math.pow(1 + (u * u) / df, -(df + 1) / 2);
+      let sum = pdf(0) + pdf(absT);
+      for (let i = 1; i < steps; i++) {
+        sum += (i % 2 === 1 ? 4 : 2) * pdf(i * h);
+      }
+      const cdf = 0.5 + (h / 3) * sum;
+      return Math.max(0, 2 * (1 - cdf));
+    };
+
+    const runLagRegression = (lag: number) => {
+      const xRaw = lag === 0 ? VERIFIED_ENERGY_MJ_M2 : VERIFIED_ENERGY_MJ_M2.slice(0, -lag);
+      const yRaw = lag === 0 ? VERIFIED_EROSION_M3 : VERIFIED_EROSION_M3.slice(lag);
+      const x: number[] = [];
+      const y: number[] = [];
+      for (let i = 0; i < xRaw.length; i++) {
+        const yVal = yRaw[i];
+        if (yVal !== null && !Number.isNaN(xRaw[i]) && !Number.isNaN(yVal)) {
+          x.push(xRaw[i]);
+          y.push(yVal);
+        }
+      }
+      const n = x.length;
+      const df = n - 2;
+      const mx = x.reduce((a, b) => a + b, 0) / n;
+      const my = y.reduce((a, b) => a + b, 0) / n;
+      const sxx = x.reduce((acc, a) => acc + (a - mx) ** 2, 0);
+      const syy = y.reduce((acc, b) => acc + (b - my) ** 2, 0);
+      const sxy = x.reduce((acc, a, idx) => acc + (a - mx) * (y[idx] - my), 0);
+      const slope = sxy / sxx;
+      const intercept = my - slope * mx;
+      const r = sxy / Math.sqrt(sxx * syy);
+      const r2 = r * r;
+      const mae = y.reduce((acc, b, idx) => acc + Math.abs(b - (slope * x[idx] + intercept)), 0) / n;
+      const tStat = r * Math.sqrt(df / (1 - r2));
+      const pValue = twoTailedTPValue(tStat, df);
+
+      const rankValues = (vals: number[]) => {
+        const indexed = vals.map((v, i) => ({ v, i })).sort((a, b) => a.v - b.v);
+        const out = new Array<number>(vals.length);
+        indexed.forEach((item, rankIdx) => {
+          out[item.i] = rankIdx + 1;
+        });
+        return out;
+      };
+      const rx = rankValues(x);
+      const ry = rankValues(y);
+      const mrx = rx.reduce((a, b) => a + b, 0) / n;
+      const mry = ry.reduce((a, b) => a + b, 0) / n;
+      const srxy = rx.reduce((acc, a, idx) => acc + (a - mrx) * (ry[idx] - mry), 0);
+      const srxx = rx.reduce((acc, a) => acc + (a - mrx) ** 2, 0);
+      const sryy = ry.reduce((acc, b) => acc + (b - mry) ** 2, 0);
+      const spearmanR = srxy / Math.sqrt(srxx * sryy);
+      const tSpearman = spearmanR * Math.sqrt(df / (1 - spearmanR * spearmanR));
+      const spearmanP = twoTailedTPValue(tSpearman, df);
+
+      return { n, df, slope, intercept, r, r2, pValue, mae, spearmanR, spearmanP };
+    };
+
+    const lag1 = runLagRegression(1);
+    const lag2 = runLagRegression(2);
+    const elapsedMs = performance.now() - t0;
+
+    let time = 220;
     const appendLog = (msg: string, delay: number) => {
       setTimeout(() => {
         setProject4ConsoleLogs(prev => [...prev, msg]);
       }, delay);
     };
 
-    appendLog(">>> python wave_energy_regressor.py", time);
-    appendLog("Successfully synced 17,450 wave readings with 8,725 tide gauge readings.", time + 200);
-    appendLog("Total data rows unified: 17,450. Geomorphic threshold exceedances: 1,842.", time + 450);
-    appendLog("", time + 550);
-    appendLog("--- Statistical Analysis Report ---", time + 700);
-    appendLog("Lagged Regression Formula: Erosion(t+1) = 21.365 * Energy(t) + 2.449", time + 900);
-    appendLog("Coefficient of Determination (R²): 0.6669", time + 1150);
-    appendLog("Spearman's Rank Correlation (p-value): 0.00325 (Highly Significant)", time + 1350);
-    appendLog("", time + 1450);
-    appendLog("Analysis confirms 67% of geomorphic retreat variability is governed by antecedent storm conditions (1-month lag).", time + 1600);
+    appendLog("Running verified EnergyRanges6 monthly totals (8 UAV survey intervals, Sept 2016 – May 2017).", time);
+    appendLog(`Critical threshold: 3.2 m ODN (CD -> ODN: -3.52 m) | Ω_crit = ${CRITICAL_ENERGY_J_M2.toFixed(3)} J/m²`, time + 180);
+    appendLog("", time + 260);
+    appendLog(`--- 1-Period Lag Regression (n=${lag1.n}, df=${lag1.df}) ---`, time + 360);
+    appendLog(`Formula: Erosion(t+1) = ${lag1.slope.toFixed(2)} * Energy(t) + ${lag1.intercept.toFixed(2)}`, time + 520);
+    appendLog(`Pearson r = ${lag1.r.toFixed(4)} | R² = ${lag1.r2.toFixed(4)} (${(lag1.r2 * 100).toFixed(2)}%) | p = ${lag1.pValue.toFixed(4)} | MAE = ${lag1.mae.toFixed(2)} m³`, time + 680);
+    appendLog(`Spearman rs = ${lag1.spearmanR.toFixed(3)} | p = ${lag1.spearmanP.toFixed(4)}`, time + 820);
+    appendLog("", time + 900);
+    appendLog(`--- 2-Period Lag Regression (n=${lag2.n}, df=${lag2.df}) ---`, time + 1000);
+    appendLog(`Formula: Erosion(t+2) = ${lag2.slope.toFixed(2)} * Energy(t) + ${lag2.intercept.toFixed(2)}`, time + 1140);
+    appendLog(`Pearson r = ${lag2.r.toFixed(4)} | R² = ${lag2.r2.toFixed(4)} (${(lag2.r2 * 100).toFixed(2)}%) | p = ${lag2.pValue.toFixed(4)} | MAE = ${lag2.mae.toFixed(2)} m³`, time + 1280);
+    appendLog("", time + 1360);
+    appendLog(`Completed deterministic regression check in ${elapsedMs.toFixed(2)} ms.`, time + 1440);
 
     setTimeout(() => {
       setIsProject4Running(false);
-    }, time + 1750);
+    }, time + 1540);
   };
 
   return (
@@ -440,7 +544,11 @@ export default function ProjectsSection() {
                         <Award className="w-3.5 h-3.5 text-[#bda373]" />
                         Professional Objective
                       </h4>
-                      <p className="italic leading-relaxed text-xs">"{p.objective}"</p>
+                      <p className="italic leading-relaxed text-xs">
+                        &quot;{p.id === "wave-energy-app" ? (
+                          <>To automate the calculation of cumulative excess wave energy (&Omega;<sub>e</sub>) above the critical geomorphic threshold (3.2 m ODN) and reproduce the 1-period lagged regression model in Python.</>
+                        ) : p.objective}&quot;
+                      </p>
                     </div>
 
                     <div>
@@ -479,12 +587,21 @@ export default function ProjectsSection() {
               );
             })}
 
-            {/* General TALDOGS Reminder of Professional Standards */}
+            {/* General TALDOGS / Pipeline Reminder of Professional Standards */}
             <div className="mt-8 pt-6 border-t border-[#2a473d]/10 text-[10px] text-[#4a6b5d] flex items-center gap-3">
               <ShieldAlert className="w-5 h-5 text-[#bda373] shrink-0" />
               <div>
-                <span className="block font-bold text-[#1b2421]">Standard Professional Cartography</span>
-                <span className="block text-[#1b2421]/60 mt-0.5">This interactive web map demonstrates professional cartographic elements, including real coordinate indices, dynamic layers, north orientation arrows, and strict scale calculations.</span>
+                {activeTab === "wave-energy-app" ? (
+                  <>
+                    <span className="block font-bold text-[#1b2421]">Reproducible Data Pipeline</span>
+                    <span className="block text-[#1b2421]/60 mt-0.5">Demonstrates translating a manual dissertation Excel workbook into a clean, auditable Python script with repeatable datum conversion, threshold filtering, and statistical outputs.</span>
+                  </>
+                ) : (
+                  <>
+                    <span className="block font-bold text-[#1b2421]">Standard Professional Cartography</span>
+                    <span className="block text-[#1b2421]/60 mt-0.5">This interactive web map demonstrates professional cartographic elements, including real coordinate indices, dynamic layers, north orientation arrows, and strict scale calculations.</span>
+                  </>
+                )}
               </div>
             </div>
           </div>
@@ -1004,110 +1121,105 @@ export default function ProjectsSection() {
                   {/* Left Column: Python Code Pane (7 cols) */}
                   <div className="xl:col-span-7 bg-[#1e1e1e] border border-stone-800 rounded-xl overflow-hidden shadow-xl flex flex-col">
                     {/* Code Pane Header */}
-                    <div className="bg-[#2d2d2d] px-4 py-2 flex items-center justify-between border-b border-stone-800">
-                      <div className="flex items-center gap-2">
-                        <Terminal className="w-4 h-4 text-amber-500" />
-                        <span className="text-xs font-mono text-stone-300 font-bold">wave_energy_regressor.py</span>
+                    <div className="bg-[#2d2d2d] px-4 py-2 flex items-center justify-between gap-2 border-b border-stone-800">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <Terminal className="w-4 h-4 text-amber-500 shrink-0" />
+                        <span className="text-xs font-mono text-stone-300 font-bold truncate">wave_energy_regressor.py</span>
                       </div>
-                      <button
-                        onClick={runProject4Pipeline}
-                        disabled={isProject4Running}
-                        className={`px-4 py-1.5 bg-[#f59e0b] hover:bg-amber-600 text-white rounded-lg font-bold text-xs flex items-center gap-1.5 transition-all cursor-pointer shadow-md disabled:bg-stone-700 disabled:text-stone-500`}
-                      >
-                        <Play className="w-3 h-3 fill-current" />
-                        {isProject4Running ? "Running..." : "Run Script"}
-                      </button>
+                      <div className="flex items-center gap-2 shrink-0">
+                        <a
+                          href="/wave_energy_regressor.py"
+                          download="wave_energy_regressor.py"
+                          className="px-2.5 py-1.5 bg-stone-700 hover:bg-stone-600 text-stone-200 rounded-lg font-bold text-[11px] flex items-center gap-1 transition-all cursor-pointer"
+                          title="Download full runnable Python script"
+                        >
+                          <Download className="w-3 h-3" />
+                          <span className="hidden sm:inline">Full .py</span>
+                        </a>
+                        <button
+                          onClick={runProject4Pipeline}
+                          disabled={isProject4Running}
+                          className={`px-4 py-1.5 bg-[#f59e0b] hover:bg-amber-600 text-white rounded-lg font-bold text-xs flex items-center gap-1.5 transition-all cursor-pointer shadow-md disabled:bg-stone-700 disabled:text-stone-500`}
+                        >
+                          <Play className="w-3 h-3 fill-current" />
+                          {isProject4Running ? "Running..." : "Run Script"}
+                        </button>
+                      </div>
                     </div>
 
-                    {/* Python Code Display */}
+                    {/* Python Code Display (Compact End-to-End Summary) */}
                     <div className="p-4 font-mono text-[10.5px] leading-relaxed text-stone-300 overflow-x-auto overflow-y-auto max-h-[340px]">
                       <div className="flex">
-                        <span className="text-stone-600 select-none text-right pr-4 w-8 border-r border-stone-800 mr-4">1</span>
-                        <span className="text-sky-400">import</span>&nbsp;<span>pandas</span>&nbsp;<span className="text-sky-400">as</span>&nbsp;<span className="text-emerald-400">pd</span>
+                        <span className="text-stone-600 select-none text-right pr-4 w-8 border-r border-stone-800 mr-4 shrink-0">1</span>
+                        <span className="whitespace-nowrap"><span className="text-sky-400">import</span> numpy <span className="text-sky-400">as</span> <span className="text-emerald-400">np</span>, pandas <span className="text-sky-400">as</span> <span className="text-emerald-400">pd</span></span>
                       </div>
                       <div className="flex">
-                        <span className="text-stone-600 select-none text-right pr-4 w-8 border-r border-stone-800 mr-4">2</span>
-                        <span className="text-sky-400">import</span>&nbsp;<span>numpy</span>&nbsp;<span className="text-sky-400">as</span>&nbsp;<span className="text-emerald-400">np</span>
+                        <span className="text-stone-600 select-none text-right pr-4 w-8 border-r border-stone-800 mr-4 shrink-0">2</span>
+                        <span className="whitespace-nowrap"><span className="text-sky-400">from</span> scipy <span className="text-sky-400">import</span> <span className="text-emerald-400">stats</span></span>
                       </div>
                       <div className="flex">
-                        <span className="text-stone-600 select-none text-right pr-4 w-8 border-r border-stone-800 mr-4">3</span>
-                        <span className="text-sky-400">from</span>&nbsp;<span>scipy</span>&nbsp;<span className="text-sky-400">import</span>&nbsp;<span className="text-emerald-400">stats</span>
-                      </div>
-                      <div className="flex">
-                        <span className="text-stone-600 select-none text-right pr-4 w-8 border-r border-stone-800 mr-4">4</span>
+                        <span className="text-stone-600 select-none text-right pr-4 w-8 border-r border-stone-800 mr-4 shrink-0">3</span>
                         <span></span>
                       </div>
                       <div className="flex">
-                        <span className="text-stone-600 select-none text-right pr-4 w-8 border-r border-stone-800 mr-4">5</span>
-                        <span className="text-violet-400">def</span>&nbsp;<span className="text-amber-300">calculate_accumulated_excess_energy</span><span>(wave_file, tide_file, threshold=3.2):</span>
+                        <span className="text-stone-600 select-none text-right pr-4 w-8 border-r border-stone-800 mr-4 shrink-0">4</span>
+                        <span className="text-stone-500 whitespace-nowrap"># 1. Align 30-min wave buoy (Hs) &amp; 15-min tide gauge (CD -&gt; ODN: -3.52 m)</span>
                       </div>
                       <div className="flex">
-                        <span className="text-stone-600 select-none text-right pr-4 w-8 border-r border-stone-800 mr-4">6</span>
-                        <span>&nbsp;&nbsp;&nbsp;&nbsp;<span className="text-stone-500"># 1. Load Seaford wave buoy and Newhaven tide gauge data</span></span>
+                        <span className="text-stone-600 select-none text-right pr-4 w-8 border-r border-stone-800 mr-4 shrink-0">5</span>
+                        <span className="whitespace-nowrap">df = pd.merge_asof(</span>
                       </div>
                       <div className="flex">
-                        <span className="text-stone-600 select-none text-right pr-4 w-8 border-r border-stone-800 mr-4">7</span>
-                        <span>&nbsp;&nbsp;&nbsp;&nbsp;waves = pd.read_csv(wave_file, parse_dates=[<span className="text-emerald-300">'Timestamp'</span>])</span>
+                        <span className="text-stone-600 select-none text-right pr-4 w-8 border-r border-stone-800 mr-4 shrink-0">6</span>
+                        <span className="whitespace-nowrap">&nbsp;&nbsp;&nbsp;&nbsp;waves.sort_values(<span className="text-emerald-300">&quot;Timestamp&quot;</span>), tide.sort_values(<span className="text-emerald-300">&quot;Timestamp&quot;</span>),</span>
                       </div>
                       <div className="flex">
-                        <span className="text-stone-600 select-none text-right pr-4 w-8 border-r border-stone-800 mr-4">8</span>
-                        <span>&nbsp;&nbsp;&nbsp;&nbsp;tide = pd.read_csv(tide_file, parse_dates=[<span className="text-emerald-300">'Timestamp'</span>])</span>
+                        <span className="text-stone-600 select-none text-right pr-4 w-8 border-r border-stone-800 mr-4 shrink-0">7</span>
+                        <span className="whitespace-nowrap">&nbsp;&nbsp;&nbsp;&nbsp;on=<span className="text-emerald-300">&quot;Timestamp&quot;</span>, direction=<span className="text-emerald-300">&quot;nearest&quot;</span>, tolerance=pd.Timedelta(<span className="text-emerald-300">&quot;15min&quot;</span>),</span>
                       </div>
                       <div className="flex">
-                        <span className="text-stone-600 select-none text-right pr-4 w-8 border-r border-stone-800 mr-4">9</span>
+                        <span className="text-stone-600 select-none text-right pr-4 w-8 border-r border-stone-800 mr-4 shrink-0">8</span>
+                        <span className="whitespace-nowrap">).dropna()</span>
+                      </div>
+                      <div className="flex">
+                        <span className="text-stone-600 select-none text-right pr-4 w-8 border-r border-stone-800 mr-4 shrink-0">9</span>
                         <span></span>
                       </div>
                       <div className="flex">
-                        <span className="text-stone-600 select-none text-right pr-4 w-8 border-r border-stone-800 mr-4">10</span>
-                        <span>&nbsp;&nbsp;&nbsp;&nbsp;<span className="text-stone-500"># 2. Resample and align timestamps</span></span>
+                        <span className="text-stone-600 select-none text-right pr-4 w-8 border-r border-stone-800 mr-4 shrink-0">10</span>
+                        <span className="text-stone-500 whitespace-nowrap"># 2. Compute excess wave energy proxy above 3.2 m ODN (MJ/m2)</span>
                       </div>
                       <div className="flex">
-                        <span className="text-stone-600 select-none text-right pr-4 w-8 border-r border-stone-800 mr-4">11</span>
-                        <span>&nbsp;&nbsp;&nbsp;&nbsp;df = pd.merge_asof(waves.sort_values(<span className="text-emerald-300">'Timestamp'</span>),</span>
+                        <span className="text-stone-600 select-none text-right pr-4 w-8 border-r border-stone-800 mr-4 shrink-0">11</span>
+                        <span className="whitespace-nowrap">k = <span className="text-amber-300">0.125</span> * <span className="text-amber-300">1020.0</span> * <span className="text-amber-300">9.81</span></span>
                       </div>
                       <div className="flex">
-                        <span className="text-stone-600 select-none text-right pr-4 w-8 border-r border-stone-800 mr-4">12</span>
-                        <span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;tide.sort_values(<span className="text-emerald-300">'Timestamp'</span>),</span>
+                        <span className="text-stone-600 select-none text-right pr-4 w-8 border-r border-stone-800 mr-4 shrink-0">12</span>
+                        <span className="whitespace-nowrap">wl_odn = (df[<span className="text-emerald-300">&quot;SeaLevel_CD_m&quot;</span>] - <span className="text-amber-300">3.52</span>) + df[<span className="text-emerald-300">&quot;Hs_m&quot;</span>]</span>
                       </div>
                       <div className="flex">
-                        <span className="text-stone-600 select-none text-right pr-4 w-8 border-r border-stone-800 mr-4">13</span>
-                        <span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;on=<span className="text-emerald-300">'Timestamp'</span>,</span>
+                        <span className="text-stone-600 select-none text-right pr-4 w-8 border-r border-stone-800 mr-4 shrink-0">13</span>
+                        <span className="whitespace-nowrap">df[<span className="text-emerald-300">&quot;Omega_e_MJ&quot;</span>] = np.where(wl_odn &gt; <span className="text-amber-300">3.2</span>, k * (wl_odn**<span className="text-amber-300">2</span> - <span className="text-amber-300">3.2</span>**<span className="text-amber-300">2</span>) / <span className="text-amber-300">1e6</span>, <span className="text-amber-300">0.0</span>)</span>
                       </div>
                       <div className="flex">
-                        <span className="text-stone-600 select-none text-right pr-4 w-8 border-r border-stone-800 mr-4">14</span>
-                        <span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;direction=<span className="text-emerald-300">'nearest'</span>)</span>
-                      </div>
-                      <div className="flex">
-                        <span className="text-stone-600 select-none text-right pr-4 w-8 border-r border-stone-800 mr-4">15</span>
+                        <span className="text-stone-600 select-none text-right pr-4 w-8 border-r border-stone-800 mr-4 shrink-0">14</span>
                         <span></span>
                       </div>
                       <div className="flex">
-                        <span className="text-stone-600 select-none text-right pr-4 w-8 border-r border-stone-800 mr-4">16</span>
-                        <span>&nbsp;&nbsp;&nbsp;&nbsp;<span className="text-stone-500"># 3. Datum Unification (CD datum to ODN: -3.52m correction)</span></span>
+                        <span className="text-stone-600 select-none text-right pr-4 w-8 border-r border-stone-800 mr-4 shrink-0">15</span>
+                        <span className="text-stone-500 whitespace-nowrap"># 3. Sum over the 8 UAV survey intervals &amp; run 1-period lagged regression</span>
                       </div>
                       <div className="flex">
-                        <span className="text-stone-600 select-none text-right pr-4 w-8 border-r border-stone-800 mr-4">17</span>
-                        <span>&nbsp;&nbsp;&nbsp;&nbsp;df[<span className="text-emerald-300">'Sl_ODN'</span>] = df[<span className="text-emerald-300">'Sl_CD'</span>] - <span className="text-amber-300">3.52</span></span>
+                        <span className="text-stone-600 select-none text-right pr-4 w-8 border-r border-stone-800 mr-4 shrink-0">16</span>
+                        <span className="whitespace-nowrap">monthly_E = aggregate_survey_intervals(df, SURVEY_INTERVALS)</span>
                       </div>
                       <div className="flex">
-                        <span className="text-stone-600 select-none text-right pr-4 w-8 border-r border-stone-800 mr-4">18</span>
-                        <span>&nbsp;&nbsp;&nbsp;&nbsp;df[<span className="text-emerald-300">'Total_Water_Level'</span>] = df[<span className="text-emerald-300">'Sl_ODN'</span>] + df[<span className="text-emerald-300">'Hs'</span>]</span>
+                        <span className="text-stone-600 select-none text-right pr-4 w-8 border-r border-stone-800 mr-4 shrink-0">17</span>
+                        <span className="whitespace-nowrap">res = stats.linregress(monthly_E[:-<span className="text-amber-300">1</span>], erosion_m3[<span className="text-amber-300">1</span>:])</span>
                       </div>
                       <div className="flex">
-                        <span className="text-stone-600 select-none text-right pr-4 w-8 border-r border-stone-800 mr-4">19</span>
-                        <span></span>
-                      </div>
-                      <div className="flex">
-                        <span className="text-stone-600 select-none text-right pr-4 w-8 border-r border-stone-800 mr-4">20</span>
-                        <span>&nbsp;&nbsp;&nbsp;&nbsp;<span className="text-stone-500"># 4. Filter exceedances &amp; calculate excess wave energy proxy</span></span>
-                      </div>
-                      <div className="flex">
-                        <span className="text-stone-600 select-none text-right pr-4 w-8 border-r border-stone-800 mr-4">21</span>
-                        <span>&nbsp;&nbsp;&nbsp;&nbsp;df[<span className="text-emerald-300">'Exceedance'</span>] = df[<span className="text-emerald-300">'Total_Water_Level'</span>] &gt; threshold</span>
-                      </div>
-                      <div className="flex">
-                        <span className="text-stone-600 select-none text-right pr-4 w-8 border-r border-stone-800 mr-4">22</span>
-                        <span>&nbsp;&nbsp;&nbsp;&nbsp;<span className="text-sky-400">return</span>&nbsp;df</span>
+                        <span className="text-stone-600 select-none text-right pr-4 w-8 border-r border-stone-800 mr-4 shrink-0">18</span>
+                        <span className="text-emerald-400/80 whitespace-nowrap"># Output: Erosion(t+1) = 18.12 * Energy(t) + 3.82 | R2 = 0.6669 | p = 0.0250</span>
                       </div>
                     </div>
                   </div>
@@ -1231,11 +1343,11 @@ export default function ProjectsSection() {
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs text-[#4a6b5d] font-bold">
                     <div className="flex items-center gap-2">
                       <Check className="w-4 h-4 text-emerald-600 shrink-0" />
-                      <span>Data Alignment Speed: Resampled 17,450 wave timestamps against 8,725 tide gauge entries in 0.23 seconds</span>
+                      <span>Pipeline Benchmark: Deterministic nearest-neighbour join (±15 min tolerance) aligning 30-min Seaford wave records with 15-min Newhaven tide records across 253 days (Sept 2016 – May 2017)</span>
                     </div>
                     <div className="flex items-center gap-2">
                       <Check className="w-4 h-4 text-emerald-600 shrink-0" />
-                      <span>Formula Reliability: Verified the thesis's delayed geomorphic response theory (R² = 0.6669, 1-period lag) automatically</span>
+                      <span>Formula Check: Matched dissertation Excel outputs exactly (Slope = 18.12, Intercept = 3.82, R² = 0.6669, p = 0.0250, 1-period lag).</span>
                     </div>
                   </div>
                 </div>
@@ -1608,14 +1720,14 @@ export default function ProjectsSection() {
                   <div>
                     <h3 className="text-md sm:text-lg font-display font-bold">
                       {zoomedProject === "commercial-app" && "Detailed Environmental Due Diligence Inspection: Illustrative Parcel TR2060 6346 (OS Sheet TR26SW)"}
-                      {zoomedProject === "technical-app" && "Volumetric Erosion Geotechnical Ledger — Telscombe Cliffs Section A"}
+                      {zoomedProject === "technical-app" && "Volumetric Erosion Ledger — Telscombe Cliffs Zone B (AOI: 154 m × 8.2 m)"}
                       {zoomedProject === "wave-energy-app" && "Hydrodynamic Wave Energy Proxy & Lagged Regression Ledger — Telscombe Cliffs"}
                       {zoomedProject === "energy-analytics" && "Multivariate Regression & Climate Predictive Model — Sussex Dissertation"}
                     </h3>
                     <p className="text-[10px] sm:text-xs text-stone-300 font-mono">
                       {zoomedProject === "commercial-app" && "Target Grid CRS: British National Grid (EPSG:27700) | Buffer Clearance: Statutory"}
-                      {zoomedProject === "technical-app" && "Point Cloud GSD: 1.45 cm/pix | Photogrammetric Confidence Interval: 95%"}
-                      {zoomedProject === "wave-energy-app" && "Wave gauge & Tide unified timeseries: 17,450 unified rows | Exceedance Criteria: 3.2m ODN"}
+                      {zoomedProject === "technical-app" && "Assumed Survey Error: 0.05 m | Uniform LoD: ±0.07 m (1-sigma, approx. 68% confidence)"}
+                      {zoomedProject === "wave-energy-app" && "Seaford Wave Buoy (30-min) & Newhaven Tide Gauge (15-min) | Unified Sept 2016 – May 2017 (253 days) | Threshold: > 3.2 m ODN"}
                       {zoomedProject === "energy-analytics" && "Multivariate R²: 73.45% | Standard Predictive Model | Residual Mean Error: 5.90 m³"}
                     </p>
                   </div>
@@ -1703,47 +1815,55 @@ export default function ProjectsSection() {
                       <div className="flex items-center justify-between border-b border-[#2a473d]/5 pb-2">
                         <span className="font-bold text-xs text-[#2a473d] uppercase tracking-wider flex items-center gap-1.5">
                           <Activity className="w-4 h-4 text-[#bda373]" />
-                          Geomorphic Change Detection (GCD) Volumetric Curve
+                          DEM of Difference (DoD) Thresholding Concept
                         </span>
                         <span className="text-[10px] bg-emerald-100 text-emerald-800 font-extrabold px-2 py-0.5 rounded">
-                          LoD Model Checked
+                          ±0.07 m LoD Applied
                         </span>
                       </div>
 
-                      <div className="h-44 bg-stone-50 border border-stone-200 rounded-xl flex items-end justify-between p-4 relative overflow-hidden">
-                        
-                        {/* Simulation curve representing Cut and Fill Distribution */}
-                        <div className="absolute top-2 left-2 text-[8px] font-mono font-bold text-stone-500">
-                          Cut (m³) Vs Fill (m³) Frequency Density Graph
-                        </div>
-
-                        {/* Cut distribution */}
-                        <div className="w-[10%] bg-red-400/40 border-t border-red-500 h-[80%] rounded-t-sm relative group flex items-end justify-center">
-                          <span className="text-[8px] font-mono text-red-900 mb-1 font-bold">-4.5m</span>
-                        </div>
-                        <div className="w-[10%] bg-red-400/60 border-t border-red-500 h-[92%] rounded-t-sm relative group flex items-end justify-center">
-                          <span className="text-[8px] font-mono text-red-900 mb-1 font-bold">-3.0m</span>
-                        </div>
-                        <div className="w-[10%] bg-red-500/80 border-t border-red-600 h-[65%] rounded-t-sm relative group flex items-end justify-center">
-                          <span className="text-[8px] font-mono text-white mb-1 font-bold">-1.5m</span>
-                        </div>
-                        
-                        {/* NOISE ZONE (Shaded based on current slider) */}
-                        <div className="w-[30%] bg-amber-400/20 h-full border-x border-dashed border-amber-400/40 relative flex items-center justify-center">
-                          <span className="text-[9px] font-mono text-amber-800 font-bold text-center uppercase tracking-widest leading-tight">
-                            Noise Threshold Mask Area (±{lodThreshold}m)
+                      <div className="h-48 bg-stone-50 border border-stone-200 rounded-xl flex flex-col justify-between p-3.5 relative overflow-hidden">
+                        {/* Chart Header & Legend */}
+                        <div className="flex flex-wrap items-center justify-between gap-1 text-[8.5px] font-mono font-bold text-stone-500 z-10">
+                          <span>Conceptual DoD Elevation-Change Distribution (Illustrative)</span>
+                          <span className="text-[8px] font-sans font-semibold text-stone-500">
+                            <span className="text-red-700">Erosion (&lt; −0.07 m)</span> · <span className="text-emerald-700">Deposition (&gt; +0.07 m, excluded from erosion totals)</span>
                           </span>
                         </div>
 
-                        {/* Fill distribution */}
-                        <div className="w-[10%] bg-emerald-500/50 border-t border-emerald-600 h-[30%] rounded-t-sm relative group flex items-end justify-center">
-                          <span className="text-[8px] font-mono text-emerald-900 mb-1 font-bold">+1.0m</span>
-                        </div>
-                        <div className="w-[10%] bg-emerald-500/70 border-t border-emerald-600 h-[20%] rounded-t-sm relative group flex items-end justify-center">
-                          <span className="text-[8px] font-mono text-emerald-900 mb-1 font-bold">+2.5m</span>
-                        </div>
-                        <div className="w-[10%] bg-emerald-500/90 border-t border-emerald-700 h-[10%] rounded-t-sm relative group flex items-end justify-center">
-                          <span className="text-[8px] font-mono text-emerald-900 mb-1 font-bold">+4.0m</span>
+                        {/* Bar Distribution tapering outward from smallest-change bins */}
+                        <div className="flex-1 flex items-end justify-between gap-1 pt-3">
+                          {/* Erosion (Cut) distribution — smallest changes tallest, tapering outward */}
+                          <div className="w-[10.5%] bg-red-400/40 border-t border-red-500 h-[25%] rounded-t-sm relative flex items-end justify-center">
+                            <span className="text-[8px] font-mono text-red-900 mb-1 font-bold whitespace-nowrap">-1.0 m</span>
+                          </div>
+                          <div className="w-[10.5%] bg-red-400/60 border-t border-red-500 h-[55%] rounded-t-sm relative flex items-end justify-center">
+                            <span className="text-[8px] font-mono text-red-900 mb-1 font-bold whitespace-nowrap">-0.5 m</span>
+                          </div>
+                          <div className="w-[11%] bg-red-500/80 border-t border-red-600 h-[85%] rounded-t-sm relative flex items-end justify-center">
+                            <span className="text-[8px] font-mono text-white mb-1 font-bold whitespace-nowrap">-0.15 m</span>
+                          </div>
+
+                          {/* NOISE ZONE (Stable / Masked Noise — lowercase m per SI convention) */}
+                          <div className="w-[30%] bg-amber-400/20 h-full border-x border-dashed border-amber-400/50 relative flex flex-col items-center justify-center px-1 text-center">
+                            <span className="text-[8.5px] font-mono text-amber-800 font-bold uppercase tracking-wider leading-tight">
+                              Stable / Masked Noise
+                            </span>
+                            <span className="text-[9px] font-mono text-amber-900 font-bold mt-0.5">
+                              (±{lodThreshold.toFixed(2)} m)
+                            </span>
+                          </div>
+
+                          {/* Deposition (Fill) distribution — smallest changes tallest, tapering outward (excluded from totals) */}
+                          <div className="w-[11%] bg-emerald-500/70 border-t border-emerald-600 h-[40%] rounded-t-sm relative flex items-end justify-center">
+                            <span className="text-[8px] font-mono text-emerald-950 mb-1 font-bold whitespace-nowrap">+0.15 m</span>
+                          </div>
+                          <div className="w-[10.5%] bg-emerald-500/55 border-t border-emerald-600 h-[24%] rounded-t-sm relative flex items-end justify-center">
+                            <span className="text-[8px] font-mono text-emerald-900 mb-1 font-bold whitespace-nowrap">+0.5 m</span>
+                          </div>
+                          <div className="w-[10.5%] bg-emerald-500/40 border-t border-emerald-600 h-[13%] rounded-t-sm relative flex items-end justify-center">
+                            <span className="text-[8px] font-mono text-emerald-900 mb-1 font-bold whitespace-nowrap">+1.0 m</span>
+                          </div>
                         </div>
                       </div>
 
@@ -1752,10 +1872,10 @@ export default function ProjectsSection() {
                           Statistical Propagated Error Equation (University of Sussex):
                         </span>
                         <div className="font-mono text-xs text-stone-700 bg-white p-2 rounded border border-stone-200/50 text-center select-all">
-                          &sigma;_DoD = &radic;((&sigma;_z1)&sup2; + (&sigma;_z2)&sup2;) &rArr; &radic;((0.05)&sup2; + (0.05)&sup2;) = &plusmn;0.0707 meters (Uniform LoD: &plusmn;0.07m)
+                          &sigma;_DoD = &radic;(0.05&sup2; + 0.05&sup2;) = 0.0707 m (1-sigma Uniform LoD: &plusmn;0.07 m; 95% CI = &plusmn;0.14 m)
                         </div>
-                        <span className="block text-[9px] text-stone-500 mt-1.5">
-                          By applying the dissertation's calculated uniform LoD threshold of &plusmn;0.07m, we isolate true geomorphic retreat from photogrammetric sensor noise and mobile beach sediment, securing maximum data reliability (98%).
+                        <span className="block text-[9.5px] text-stone-600 mt-1.5 leading-relaxed">
+                          Applying the dissertation&apos;s 1-sigma uniform LoD threshold (&plusmn;0.07 m, approx. 68% confidence) filters out minor photogrammetric noise to isolate cliff-face retreat, while masking to the Zone B cliff-toe AOI excludes mobile beach sediment and talus deposits. (A stricter 95% confidence interval at Z = 1.96 would require &plusmn;0.14 m.)
                         </span>
                       </div>
                     </div>
@@ -1783,14 +1903,14 @@ export default function ProjectsSection() {
                             </div>
                             
                             {[
-                              { label: "Sept-Oct", wave: 0.75, erosion: 5 },
-                              { label: "Oct-Nov", wave: 0.90, erosion: 20 },
-                              { label: "Nov-Dec", wave: 2.55, erosion: 20 },
-                              { label: "Dec-Jan", wave: 1.84, erosion: 43 },
-                              { label: "Jan-Feb", wave: 1.09, erosion: 28 },
-                              { label: "Feb-Mar", wave: 2.07, erosion: 24 },
-                              { label: "Mar-Apr", wave: 0.94, erosion: 59 },
-                              { label: "Apr-May", wave: 0.50, erosion: 17 }
+                              { label: "Sept-Oct", wave: 0.75, erosion: 5.4 },
+                              { label: "Oct-Nov", wave: 0.90, erosion: 19.31 },
+                              { label: "Nov-Dec", wave: 2.55, erosion: 20.33 },
+                              { label: "Dec-Jan", wave: 1.84, erosion: 42.64 },
+                              { label: "Jan-Feb", wave: 1.09, erosion: 28.28 },
+                              { label: "Feb-Mar", wave: 2.07, erosion: 23.93 },
+                              { label: "Mar-Apr", wave: 0.94, erosion: 59.37 },
+                              { label: "Apr-May", wave: 0.50, erosion: 16.67 }
                             ].map((d, i) => {
                               const wavePercent = (d.wave / 3.0) * 100;
                               const erosionPercent = (d.erosion / 70) * 100;
@@ -1823,10 +1943,10 @@ export default function ProjectsSection() {
 
                         <div className="bg-[#2a473d]/5 rounded-lg p-3.5 border border-[#2a473d]/10">
                           <span className="block text-[10px] font-bold text-[#2a473d] uppercase tracking-wider mb-1">
-                            Geomorphic Delayed Response Proof:
+                            Delayed Geomorphic Response Note:
                           </span>
                           <p className="text-[10px] text-stone-700 leading-normal">
-                            Note that the peak excess wave energy occurred during the early winter storm season in **November-December (2.55 MJ/m²)**, while peak erosion was delayed until the **March-April interval (59 m³)**, despite moderate wave energy (0.94 MJ/m²). This proves the thesis's core hypothesis: wave action progressively undercuts and fatigues the cliff toe over multiple periods before ultimate mass-wasting failures occur.
+                            Peak excess wave energy occurred in <strong>Nov–Dec (2.55 MJ/m²)</strong>, followed by elevated <strong>Dec–Jan erosion (42.64 m³)</strong>. Peak erosion occurred in <strong>Mar–Apr (59.37 m³)</strong> despite modest same-interval energy (0.94 MJ/m²), directly preceded by high <strong>Feb–Mar energy (2.07 MJ/m²)</strong>. This supports the hypothesis of a delayed geomorphic response rather than instantaneous collapse.
                           </p>
                         </div>
                       </div>
@@ -1925,8 +2045,22 @@ export default function ProjectsSection() {
                   <div className="bg-[#e6e3dd]/30 rounded-xl p-4 border border-[#2a473d]/5 text-xs text-[#4a6b5d] flex items-start gap-3">
                     <Info className="w-5 h-5 text-[#bda373] shrink-0 mt-0.5" />
                     <div>
-                      <span className="block font-bold text-[#1b2421]">Spatial Analytics Verification Ledger</span>
-                      <span className="block text-[#1b2421]/75 mt-1">This ledger extracts the granular attributes, grid files, Leica coordinates, and statistical models analyzed in Isabella McInnes's final GIS thesis and landmark commercial placement records.</span>
+                      {zoomedProject === "technical-app" ? (
+                        <>
+                          <span className="block font-bold text-[#1b2421]">Dissertation Methodology Summary</span>
+                          <span className="block text-[#1b2421]/75 mt-1">This summary documents the UAV-SfM datasets, ArcGIS DEM of Difference (DoD) parameters, and error-propagation thresholds used in Isabella McInnes&apos;s BSc Geography dissertation at the University of Sussex.</span>
+                        </>
+                      ) : zoomedProject === "wave-energy-app" ? (
+                        <>
+                          <span className="block font-bold text-[#1b2421]">Dissertation Wave-Energy Automation Summary</span>
+                          <span className="block text-[#1b2421]/75 mt-1">Methodological summary of Isabella McInnes&apos;s BSc Geography dissertation wave-energy dataset and its post-dissertation Python automation port.</span>
+                        </>
+                      ) : (
+                        <>
+                          <span className="block font-bold text-[#1b2421]">Spatial Analytics Verification Ledger</span>
+                          <span className="block text-[#1b2421]/75 mt-1">This ledger extracts the granular attributes, grid files, Leica coordinates, and statistical models analyzed in Isabella McInnes&apos;s final GIS thesis and landmark commercial placement records.</span>
+                        </>
+                      )}
                     </div>
                   </div>
 
@@ -1960,12 +2094,12 @@ export default function ProjectsSection() {
                       {zoomedProject === "technical-app" && (
                         <>
                           <div className="bg-white p-4 rounded-lg border border-[#2a473d]/5">
-                            <h5 className="font-bold text-[#2a473d] mb-1 uppercase tracking-wider text-[10px]">1. 3D point cloud generation</h5>
-                            <p>Acquired 240+ multi-temporal UAV aerial images using RTK telemetry. Processed through Agisoft Metashape Structure-from-Motion (SfM) pipelines, aligning images using Leica spatial GCPs to establish sub-centimeter point alignment.</p>
+                            <h5 className="font-bold text-[#2a473d] mb-1 uppercase tracking-wider text-[10px]">1. 3D Point Cloud Generation</h5>
+                            <p>Monthly UAV-SfM Digital Surface Models (DSMs) from Sept 2016 to May 2017 were supplied by project supervisor John Barlow. Imagery was originally captured using a DJI S1000 octocopter with a Nikon D810 FX DSLR (36 MP), georeferenced with differential GPS (dGPS) Ground Control Points, and reconstructed in ADAM 3DM software via camera calibration and bundle block adjustment.</p>
                           </div>
                           <div className="bg-white p-4 rounded-lg border border-[#2a473d]/5">
                             <h5 className="font-bold text-[#2a473d] mb-1 uppercase tracking-wider text-[10px]">2. DEM of Difference Error Masking</h5>
-                            <p>Subtraction of multi-temporal Digital Surface Models generates a raw difference matrix. Applying the propagated Level of Detection (LoD) threshold mathematically zeroes out minor terrain variance, isolating authentic geomorphic cliff falls.</p>
+                            <p>Sequential monthly DSMs were subtracted in ArcGIS across 8 winter intervals (Sept–Oct through Apr–May) to create DEMs of Difference (DoDs). Applying the uniform ±0.07 m LoD reclassified changes within ±0.07 m as stable noise, while masking to the Zone B cliff-toe AOI (154 m × 8.2 m) excluded mobile beach debris. Positive depositional values (&gt; +0.07 m) were excluded so volumetric totals capture net cliff-face erosion (&lt; −0.07 m) only.</p>
                           </div>
                         </>
                       )}
@@ -1974,11 +2108,11 @@ export default function ProjectsSection() {
                         <>
                           <div className="bg-white p-4 rounded-lg border border-[#2a473d]/5">
                             <h5 className="font-bold text-[#2a473d] mb-1 uppercase tracking-wider text-[10px]">1. Accumulated Excess Wave Energy Proxy</h5>
-                            <p>Derived a hydrodynamic cumulative wave energy proxy (Ωe) by unifying Seaford wave buoy significant wave height (Hs) data and Newhaven tide gauge sea level (Sl) data at 30-minute intervals. Energy only accumulates during time steps where combined sea level and wave height exceed the critical cliff-toe junction threshold of **3.2m ODN** (Mean High Water Springs equivalent).</p>
+                            <p>Derived a hydrodynamic cumulative excess wave energy proxy (&Omega;<sub>e</sub>) by aligning 30-minute Seaford wave buoy significant wave height (H<sub>s</sub>) data with 15-minute Newhaven tide gauge sea level (S<sub>l</sub>) data via a nearest-neighbour tolerance join (&plusmn;15 min) after Chart Datum to ODN conversion (&minus;3.52 m). Excess energy accumulates only when total water level exceeds the critical cliff-toe threshold of <strong>3.2 m ODN</strong> (approx. MHWS).</p>
                           </div>
                           <div className="bg-white p-4 rounded-lg border border-[#2a473d]/5">
                             <h5 className="font-bold text-[#2a473d] mb-1 uppercase tracking-wider text-[10px]">2. 1-Period Lagged Regression Model</h5>
-                            <p>Regressing wave energy against same-month erosion yields a negligible synchronous correlation (R² = 0.0117). However, applying a one-month temporal lag reveals a highly significant positive correlation (**R² = 0.6669, p-value = 0.00325**), proving that storm wave energy preconditions the cliff base via mechanical undercutting before collapse triggers.</p>
+                            <p>Regressing excess wave energy against same-interval erosion yields a negligible synchronous correlation (R² = 0.0117). However, applying a 1-period temporal lag (18–43 day intervals) yields a statistically significant positive correlation (<strong>R² = 0.6669, r = 0.8166, p = 0.0250, n = 7, df = 5; Spearman r<sub>s</sub> = 0.893, p = 0.007</strong>), supporting the hypothesis that storm wave energy preconditions the cliff base via mechanical undercutting before collapse triggers.</p>
                           </div>
                         </>
                       )}
