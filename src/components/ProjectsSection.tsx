@@ -1569,7 +1569,7 @@ export default function ProjectsSection() {
                   <Database className="w-5 h-5 text-[#bda373]" />
                   <div>
                     <h3 className="text-md sm:text-lg font-display font-bold">
-                      {zoomedProject === "commercial-app" && "Detailed Environmental due diligence inspection: OS parcel GB-120-45"}
+                      {zoomedProject === "commercial-app" && "Detailed Environmental Due Diligence Inspection: Illustrative Parcel TR2060 6346 (OS Sheet TR26SW)"}
                       {zoomedProject === "technical-app" && "Volumetric Erosion Geotechnical Ledger — Telscombe Cliffs Section A"}
                       {zoomedProject === "wave-energy-app" && "Hydrodynamic Wave Energy Proxy & Lagged Regression Ledger — Telscombe Cliffs"}
                       {zoomedProject === "energy-analytics" && "Multivariate Regression & Climate Predictive Model — Sussex Dissertation"}
@@ -1605,7 +1605,7 @@ export default function ProjectsSection() {
                           Interactive Spatial Join Coordinates (Grid Ref Coordinates)
                         </span>
                         <span className="text-[10px] bg-red-100 text-red-800 font-extrabold px-2 py-0.5 rounded">
-                          RED FLAG CHECKPOINT
+                          Zone A RED FLAG CHECKPOINT
                         </span>
                       </div>
 
@@ -1623,29 +1623,29 @@ export default function ProjectsSection() {
                           <tbody>
                             <tr className="border-b border-stone-100">
                               <td className="p-2 font-bold">V-27700-1a</td>
-                              <td className="p-2 text-stone-600">452,192.45</td>
-                              <td className="p-2 text-stone-600">108,340.12</td>
+                              <td className="p-2 text-stone-600">620,571.46</td>
+                              <td className="p-2 text-stone-600">160,492.12</td>
                               <td className="p-2 text-stone-600">4.12m</td>
-                              <td className="p-2 text-red-600 font-bold">FLuvial Hazard</td>
+                              <td className="p-2 text-red-600 font-bold">Fluvial Hazard</td>
                             </tr>
                             <tr className="border-b border-stone-100">
                               <td className="p-2 font-bold">V-27700-2a</td>
-                              <td className="p-2 text-stone-600">452,245.89</td>
-                              <td className="p-2 text-stone-600">108,310.67</td>
+                              <td className="p-2 text-stone-600">620,667.89</td>
+                              <td className="p-2 text-stone-600">160,523.67</td>
                               <td className="p-2 text-stone-600">3.85m</td>
                               <td className="p-2 text-red-600 font-bold">Fluvial Hazard</td>
                             </tr>
                             <tr className="border-b border-stone-100">
                               <td className="p-2 font-bold">V-27700-3a</td>
-                              <td className="p-2 text-stone-600">452,260.10</td>
-                              <td className="p-2 text-stone-600">108,360.33</td>
+                              <td className="p-2 text-stone-600">620,704.10</td>
+                              <td className="p-2 text-stone-600">160,449.33</td>
                               <td className="p-2 text-stone-600">4.92m</td>
                               <td className="p-2 text-emerald-600 font-bold">SSSI Clear</td>
                             </tr>
                             <tr>
                               <td className="p-2 font-bold">V-27700-4a</td>
-                              <td className="p-2 text-stone-600">452,235.12</td>
-                              <td className="p-2 text-stone-600">108,390.95</td>
+                              <td className="p-2 text-stone-600">620,602.12</td>
+                              <td className="p-2 text-stone-600">160,400.95</td>
                               <td className="p-2 text-stone-600">5.15m</td>
                               <td className="p-2 text-emerald-600 font-bold">SSSI Clear</td>
                             </tr>
@@ -1654,8 +1654,8 @@ export default function ProjectsSection() {
                       </div>
 
                       <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 text-xs text-amber-900 leading-relaxed">
-                        <span className="block font-bold mb-1">UK Environment Agency Planning Rule Checklist Note:</span>
-                        Statutory requirements dictate that any development boundary within 50m of an SSSI triggers a mandatory Ecological Impact Assessment (EIA). Vertex V-27700-2a lies exactly 45m from the boundary. Under current Section 28 of the UK Wildlife and Countryside Act 1981, this plot will be blocked without mitigations.
+                        <span className="block font-bold mb-1">Statutory Consultation &amp; Ecological Screening Note:</span>
+                        Because Plot A encroaches directly into the Stodmarsh SSSI boundary, it is treated as development within a &quot;sensitive area&quot; under Regulation 2(1) of the Town and Country Planning (Environmental Impact Assessment) Regulations 2017 (requiring formal EIA screening for Schedule 2 development regardless of site size thresholds). Statutory consultation with Natural England is triggered under Schedule 4(w) of the DMPO 2015 and Section 28I of the Wildlife and Countryside Act 1981 (as amended), with direct works potentially requiring consent under Section 28E and subject to Section 28P offence provisions, alongside a strong policy presumption against permission under NPPF Policy N6. Because Stodmarsh is also an SPA, SAC, and Ramsar site, Regulation 63 of the Conservation of Habitats and Species Regulations 2017 requires an Appropriate Assessment; permission cannot lawfully be granted unless adverse effects on site integrity are ruled out (or strict derogation tests / an applicable Environmental Delivery Plan are satisfied). Separate Environment Agency consultation and a site-specific FRA apply to the Flood Zone 3 overlap.
                       </div>
                     </div>
                   )}
