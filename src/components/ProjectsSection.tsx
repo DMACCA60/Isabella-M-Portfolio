@@ -119,36 +119,46 @@ export default function ProjectsSection() {
   const [lodThreshold, setLodThreshold] = useState<number>(0.07); // Dissertation optimal is ±0.07m
   const [regressionLag, setRegressionLag] = useState<0 | 1 | 2>(1); // 0, 1, 2 months
 
-  // Volume calculations based on LoD threshold (simulating erosion filtering)
+  // Exact DoD statistical metrics derived from sigma_DoD = 0.0707 m
   const erosionMetrics = useMemo(() => {
-    const totalRawErosion = 1840; // m3
-    // As LoD increases, more noise is masked, reducing 'apparent' erosion to isolate 'true' geomorphic change
-    const filteredVolume = Math.max(140, Math.round(totalRawErosion * Math.exp(-3.8 * (lodThreshold - 0.05))));
-    const noiseRemoved = totalRawErosion - filteredVolume;
-    
-    // Mathematically sound reliability mapping based on the dissertation:
-    // - Low LoD (e.g. 0.05) has poor reliability due to sensor inaccuracies and mobile beach sediment / debris.
-    // - Optimal LoD (0.07m) has maximum reliability (photogrammetric noise fully filtered out while retaining geomorphic signal).
-    // - High LoD (0.15m+) drops in reliability because it over-filters smaller geomorphic movements (underestimating retreat).
-    let signalPercent = 32; // Default for low LoD
-    if (Math.abs(lodThreshold - 0.07) < 0.01) {
-      signalPercent = 98; // Peak optimal uniform LoD
-    } else if (Math.abs(lodThreshold - 0.10) < 0.01) {
-      signalPercent = 90; // High confidence but starts underestimating
-    } else if (Math.abs(lodThreshold - 0.15) < 0.01) {
-      signalPercent = 75; // Minor signal loss
-    } else if (Math.abs(lodThreshold - 0.20) < 0.01) {
-      signalPercent = 58; // Over-filtered
-    } else if (Math.abs(lodThreshold - 0.25) < 0.01) {
-      signalPercent = 42; // Severe signal clipping
-    } else if (lodThreshold > 0.25) {
-      signalPercent = 25; // Extreme underestimation
+    if (Math.abs(lodThreshold - 0.05) < 0.005) {
+      return {
+        zScore: "0.71",
+        zNote: "",
+        confidence: "52%",
+        confidenceExact: "52.05%",
+        falsePositive: "48%",
+        falsePositiveExact: "47.95%"
+      };
     }
-
+    if (Math.abs(lodThreshold - 0.15) < 0.005) {
+      return {
+        zScore: "2.12",
+        zNote: "",
+        confidence: "97%",
+        confidenceExact: "96.6%",
+        falsePositive: "3%",
+        falsePositiveExact: "3.4%"
+      };
+    }
+    if (Math.abs(lodThreshold - 0.25) < 0.005) {
+      return {
+        zScore: "3.54",
+        zNote: "",
+        confidence: "99.96%",
+        confidenceExact: "",
+        falsePositive: "0.04%",
+        falsePositiveExact: ""
+      };
+    }
+    // Default / Optimal: ±0.07 m (Sussex dissertation standard, 1-sigma)
     return {
-      filteredVolume,
-      noiseRemoved,
-      signalPercent
+      zScore: "0.99",
+      zNote: "approx. 1.0-sigma",
+      confidence: "68%",
+      confidenceExact: "67.8%",
+      falsePositive: "32%",
+      falsePositiveExact: "32.2%"
     };
   }, [lodThreshold]);
 
@@ -859,16 +869,16 @@ export default function ProjectsSection() {
                     
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                       {[
-                        { val: 0.05, label: "±0.05m (Relaxed)", desc: "High shingle/debris noise" },
-                        { val: 0.07, label: "±0.07m (Optimal)", desc: "Sussex Thesis standard" },
-                        { val: 0.15, label: "±0.15m (Conservative)", desc: "Starts clipping signals" },
-                        { val: 0.25, label: "±0.25m (Extreme)", desc: "Severe underestimation" }
+                        { val: 0.05, label: "±0.05 m (Relaxed)", desc: "High false-positive noise risk" },
+                        { val: 0.07, label: "±0.07 m (Default - Optimal)", desc: "Sussex dissertation standard (1-sigma)" },
+                        { val: 0.15, label: "±0.15 m (Conservative)", desc: "High confidence; clips small losses" },
+                        { val: 0.25, label: "±0.25 m (Extreme)", desc: "Severe clipping of genuine erosion" }
                       ].map((item) => (
                         <button
                           key={item.val}
                           onClick={() => setLodThreshold(item.val)}
                           className={`p-2 rounded-xl border text-left cursor-pointer transition-all duration-200 ${
-                            Math.abs(lodThreshold - item.val) < 0.01
+                            Math.abs(lodThreshold - item.val) < 0.005
                               ? "bg-[#2a473d] text-white border-[#2a473d] shadow-sm"
                               : "bg-[#fcfbf9] text-[#4a6b5d] border-stone-200 hover:bg-stone-50"
                           }`}
@@ -881,22 +891,50 @@ export default function ProjectsSection() {
                   </div>
                 </div>
 
-                {/* Real-time Erosion Calculation Box */}
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                  <div className="bg-[#fcfbf9] border border-[#2a473d]/10 rounded-xl p-4 shadow-sm text-center">
-                    <span className="block text-[9px] font-bold text-[#4a6b5d] uppercase tracking-wider">True Erosion Vol</span>
-                    <span className="block text-xl font-bold text-[#2a473d] mt-1">{erosionMetrics.filteredVolume} m³</span>
-                    <span className="block text-[8px] text-stone-400 mt-1">Above ±LoD threshold</span>
+                {/* Real-time LoD Statistical Trade-off Cards & Dissertation Summary Strip */}
+                <div className="flex flex-col gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div className="bg-[#fcfbf9] border border-[#2a473d]/10 rounded-xl p-4 shadow-sm text-center">
+                      <span className="block text-[9px] font-bold text-[#4a6b5d] uppercase tracking-wider">Z-Score</span>
+                      <span className="block text-xl font-bold text-[#2a473d] mt-1">
+                        {erosionMetrics.zScore}
+                        {erosionMetrics.zNote && (
+                          <span className="block text-[10px] font-semibold text-[#4a6b5d] mt-0.5">({erosionMetrics.zNote})</span>
+                        )}
+                      </span>
+                      <span className="block text-[9px] text-stone-400 mt-1">LoD divided by 0.0707 m error</span>
+                    </div>
+                    <div className="bg-[#fcfbf9] border border-[#2a473d]/10 rounded-xl p-4 shadow-sm text-center">
+                      <span className="block text-[9px] font-bold text-[#4a6b5d] uppercase tracking-wider">Confidence Level</span>
+                      <span className="block text-xl font-bold text-emerald-700 mt-1">
+                        {erosionMetrics.confidence}
+                        {erosionMetrics.confidenceExact && (
+                          <span className="text-[11px] font-semibold text-emerald-700/70 ml-1">({erosionMetrics.confidenceExact})</span>
+                        )}
+                      </span>
+                      <span className="block text-[9px] text-stone-400 mt-1">Two-tailed normal probability</span>
+                    </div>
+                    <div className="bg-[#fcfbf9] border border-[#2a473d]/10 rounded-xl p-4 shadow-sm text-center">
+                      <span className="block text-[9px] font-bold text-[#4a6b5d] uppercase tracking-wider">False-Positive Risk</span>
+                      <span className="block text-xl font-bold text-amber-700 mt-1">
+                        {erosionMetrics.falsePositive}
+                        {erosionMetrics.falsePositiveExact && (
+                          <span className="text-[11px] font-semibold text-amber-700/70 ml-1">({erosionMetrics.falsePositiveExact})</span>
+                        )}
+                      </span>
+                      <span className="block text-[9px] text-stone-400 mt-1">Chance unchanged point looks changed</span>
+                    </div>
                   </div>
-                  <div className="bg-[#fcfbf9] border border-[#2a473d]/10 rounded-xl p-4 shadow-sm text-center">
-                    <span className="block text-[9px] font-bold text-[#4a6b5d] uppercase tracking-wider">Masked Survey Noise</span>
-                    <span className="block text-xl font-bold text-amber-700 mt-1">{erosionMetrics.noiseRemoved} m³</span>
-                    <span className="block text-[8px] text-stone-400 mt-1">Filtered sensor scatter</span>
-                  </div>
-                  <div className="bg-[#fcfbf9] border border-[#2a473d]/10 rounded-xl p-4 shadow-sm text-center">
-                    <span className="block text-[9px] font-bold text-[#4a6b5d] uppercase tracking-wider">Signal-to-Noise Ratio</span>
-                    <span className="block text-xl font-bold text-emerald-700 mt-1">{erosionMetrics.signalPercent}%</span>
-                    <span className="block text-[8px] text-stone-400 mt-1">Data reliability index</span>
+
+                  {/* Static Dissertation Summary Strip */}
+                  <div className="bg-[#fcfbf9] border border-[#2a473d]/10 rounded-xl px-3.5 py-2.5 text-[10px] text-[#4a6b5d] leading-relaxed text-center shadow-sm">
+                    <span className="font-bold text-[#2a473d]">Dissertation Measured Total (Oct–May):</span> 210.53 m³ (approx. 216 m³ incl. Sept–Oct)
+                    <span className="mx-1.5 text-[#2a473d]/30">|</span>
+                    <span className="font-bold text-[#2a473d]">Peak Interval (Mar–Apr):</span> 59.37 m³
+                    <span className="mx-1.5 text-[#2a473d]/30">|</span>
+                    <span className="font-bold text-[#2a473d]">Zone B AOI:</span> 154 m × 8.2 m
+                    <span className="mx-1.5 text-[#2a473d]/30">|</span>
+                    <span className="font-bold text-[#2a473d]">Applied LoD:</span> ±0.07 m
                   </div>
                 </div>
 
