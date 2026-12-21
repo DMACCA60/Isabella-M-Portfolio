@@ -83,9 +83,9 @@ export default function ProjectsSection() {
     "parcel-a": {
       id: "parcel-a",
       name: "Proposed Plot A (South Meadow)",
-      size: "1.4 Hectares",
+      size: "1.9 Hectares",
       floodRisk: "High (Zone 3)",
-      sssiDistance: "45 metres (SSSI buffer zone)",
+      sssiDistance: "Partially in SSSI (Moderate)",
       landfillDistance: "1.2 km (Low Risk)",
       verdict: "WARNING / RED FLAG",
       color: "border-red-500 bg-red-50 text-red-800",
@@ -95,9 +95,9 @@ export default function ProjectsSection() {
       id: "parcel-b",
       name: "Proposed Plot B (Gravel Hill)",
       size: "2.1 Hectares",
-      floodRisk: "Moderate (Zone 3)",
-      sssiDistance: "410 meters (Negligible)",
-      landfillDistance: "150 meters (Moderate Risk Zone)",
+      floodRisk: "Moderate/High (Zone 3)",
+      sssiDistance: "Partially in SSSI (Moderate)",
+      landfillDistance: "Partially in Landfill boundary (moderate Risk Zone)",
       verdict: "CAUTION / REVIEW REQUIRED",
       color: "border-amber-500 bg-amber-50 text-amber-800",
       details: "Plot partially overlaps the historic municipal landfill boundary and encroaches into Flood Zone 3 (moderate probability of fluvial flooding). Contamination hazards and fluvial flood risks require both a gas/soil migration survey and a site-specific Flood Risk Assessment (FRA)."
@@ -105,7 +105,7 @@ export default function ProjectsSection() {
     "parcel-c": {
       id: "parcel-c",
       name: "Proposed Plot C (Green Ridge)",
-      size: "0.8 Hectares",
+      size: "1.8 Hectares",
       floodRisk: "Low (Outside)",
       sssiDistance: "850 meters (Negligible)",
       landfillDistance: "2.4 km (Negligible)",
