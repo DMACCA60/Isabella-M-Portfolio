@@ -1,4 +1,4 @@
-import { Compass, Mail, Phone, MapPin, ArrowUp } from 'lucide-react';
+import { Compass, Mail, Phone, MapPin, Linkedin, ArrowUp } from 'lucide-react';
 import { CV_PROFILE } from '../data';
 
 export default function Footer() {
@@ -46,6 +46,17 @@ export default function Footer() {
               <p className="flex items-center gap-2">
                 <MapPin className="w-3.5 h-3.5 text-[#bda373]" />
                 <span>{CV_PROFILE.location}</span>
+              </p>
+              <p className="flex items-center gap-2">
+                <Linkedin className="w-3.5 h-3.5 text-[#bda373] shrink-0" />
+                <a
+                  href="https://www.linkedin.com/in/bella-mcinnes-17835b2a6/"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="hover:text-white hover:underline break-all"
+                >
+                  {CV_PROFILE.linkedIn}
+                </a>
               </p>
             </div>
           </div>
