@@ -83,9 +83,6 @@ export default function Footer() {
         {/* Bottom copyright block */}
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between text-[10px] text-[#fcfbf9]/40 gap-4">
           <p>© {new Date().getFullYear()} Isabella McInnes. All Rights Reserved. Designed in accordance with standard cartographic practices.</p>
-          <div className="flex gap-4">
-            <span className="hover:text-white transition-colors font-sans font-bold">First Class Honours (Sussex)</span>
-          </div>
         </div>
 
       </div>
