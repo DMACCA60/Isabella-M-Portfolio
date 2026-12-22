@@ -452,7 +452,7 @@ export default function ProjectsSection() {
                 <Headphones className="w-4 h-4 text-[#bda373] shrink-0 transition-transform duration-200 group-hover:scale-110" />
               </div>
               <p className="text-xs text-[#1b2421]/75 leading-relaxed">
-                AI-narrated audio summary of Isabella&apos;s Sussex dissertation, exploring winter wave energy, UAV-SfM cliff monitoring, and delayed chalk collapse.
+                Narrated audio summary of Isabella&apos;s Sussex dissertation, exploring winter wave energy, UAV-SfM cliff monitoring, and delayed chalk collapse.
               </p>
               <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[#4a6b5d] font-medium pt-0.5">
                 <span>BSc Geography</span>
