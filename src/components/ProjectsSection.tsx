@@ -83,7 +83,7 @@ export default function ProjectsSection() {
     "parcel-a": {
       id: "parcel-a",
       name: "Proposed Plot A (South Meadow)",
-      size: "1.9 Hectares",
+      size: "0.96 Hectares",
       floodRisk: "High (Zone 3)",
       sssiDistance: "Partially in SSSI (Moderate)",
       landfillDistance: "1.2 km (Low Risk)",
@@ -94,7 +94,7 @@ export default function ProjectsSection() {
     "parcel-b": {
       id: "parcel-b",
       name: "Proposed Plot B (Gravel Hill)",
-      size: "2.1 Hectares",
+      size: "1.1 Hectares",
       floodRisk: "Moderate/High (Zone 3)",
       sssiDistance: "Partially in SSSI (Moderate)",
       landfillDistance: "Partially in Landfill boundary (moderate Risk Zone)",
@@ -105,7 +105,7 @@ export default function ProjectsSection() {
     "parcel-c": {
       id: "parcel-c",
       name: "Proposed Plot C (Green Ridge)",
-      size: "1.8 Hectares",
+      size: "1.0 Hectares",
       floodRisk: "Low (Outside)",
       sssiDistance: "850 meters (Negligible)",
       landfillDistance: "2.4 km (Negligible)",
