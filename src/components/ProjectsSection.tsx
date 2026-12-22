@@ -379,7 +379,7 @@ export default function ProjectsSection() {
             Interactive Geomorphology &amp; Mapping Exhibits
           </h2>
           <p className="text-[#1b2421]/75 leading-relaxed">
-            Hiring managers are invited to explore the Interactive GIS Case Studies below representing Isabella McInnes's actual coursework and placement portfolio. These models showcase advanced environmental due diligence, coastal photogrammetry, Python &amp; Excel Statistical Automation.
+            Hiring managers are invited to explore the Interactive GIS Case Studies below representing Isabella McInnes&apos;s coursework, placement work, and post-dissertation analytical extensions. These models showcase environmental due diligence, coastal photogrammetry, and Python &amp; Excel statistical automation.
           </p>
         </div>
 
@@ -452,12 +452,12 @@ export default function ProjectsSection() {
                 <Headphones className="w-4 h-4 text-[#bda373] shrink-0 transition-transform duration-200 group-hover:scale-110" />
               </div>
               <p className="text-xs text-[#1b2421]/75 leading-relaxed">
-                Audio-visual dissertation walkthrough exploring winter wave energy, UAV-SfM cliff monitoring, and delayed chalk collapse. The presenters represent the analysis by Isabella.
+                AI-narrated audio summary of Isabella&apos;s Sussex dissertation, exploring winter wave energy, UAV-SfM cliff monitoring, and delayed chalk collapse.
               </p>
               <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[#4a6b5d] font-medium pt-0.5">
                 <span>BSc Geography</span>
                 <span aria-hidden="true">·</span>
-                <span>Video Podcast</span>
+                <span>Audio Podcast (Captioned)</span>
                 <span aria-hidden="true">·</span>
                 <span>Click to play</span>
               </div>
