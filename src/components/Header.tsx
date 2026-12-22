@@ -89,17 +89,17 @@ export default function Header({ onExploreProjects }: HeaderProps) {
               </div>
             </div>
 
-            <div className="flex items-center gap-3 bg-[#e6e3dd]/30 hover:bg-[#e6e3dd]/60 transition-all p-3.5 rounded-xl border border-[#2a473d]/5">
-              <div className="w-10 h-10 rounded-full bg-[#2a473d]/5 flex items-center justify-center text-[#2a473d]">
+            <div className="flex items-center gap-3 bg-[#e6e3dd]/30 hover:bg-[#e6e3dd]/60 transition-all p-3.5 rounded-xl border border-[#2a473d]/5 min-w-0 overflow-hidden">
+              <div className="w-10 h-10 shrink-0 rounded-full bg-[#2a473d]/5 flex items-center justify-center text-[#2a473d]">
                 <Linkedin className="w-4 h-4" />
               </div>
-              <div>
+              <div className="min-w-0 flex-1">
                 <span className="block text-[10px] tracking-wider uppercase font-bold text-[#4a6b5d]">LinkedIn</span>
                 <a
                   href="https://www.linkedin.com/in/bella-mcinnes-17835b2a6/"
                   target="_blank"
                   rel="noreferrer"
-                  className="block text-sm font-semibold text-[#1b2421] hover:underline truncate"
+                  className="block text-xs font-semibold text-[#1b2421] hover:underline break-all leading-snug"
                 >
                   {CV_PROFILE.linkedIn}
                 </a>

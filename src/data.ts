@@ -7,7 +7,7 @@ export const CV_PROFILE = {
   email: "bellsmcinnes3191@gmail.com",
   phone: "07711864843",
   location: "Oxford / Reading (Willing to relocate)",
-  linkedIn: "linkedin.com/in/isabella-mcinnes",
+  linkedIn: "www.linkedin.com/in/bella-mcinnes-17835b2a6",
   summary: "I’m a First-Class Geography graduate specialising in GIS, environmental risk mapping, and spatial analysis. During my placement at Landmark Information Group, I produced Residential Agricultural Land Reports (RALRs) to flag flood zones and environmental liabilities for property transactions. Alongside due diligence work, I process remote sensing data, build Digital Elevation Models, and use Python and statistical analysis to model coastal erosion and geomorphic risk. I’m currently looking for a graduate GIS or environmental consultancy role."
 };
 
