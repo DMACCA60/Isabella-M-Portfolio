@@ -89,18 +89,18 @@ export default function ProjectsSection() {
       landfillDistance: "1.2 km (Low Risk)",
       verdict: "WARNING / RED FLAG",
       color: "border-red-500 bg-red-50 text-red-800",
-      details: "Plot is partially situated within Flood Zone 3 (high probability of fluvial flooding) and extends into the surrounding Flood Zone 2 (medium probability). Proximity to the river poses severe structural planning risks. Furthermore, the plot boundary encroaches within the 50m buffer of an SSSI, triggering strict ecological impact constraints."
+      details: "Plot is partially situated within Flood Zone 3 (high probability of fluvial flooding) and extends into the surrounding Flood Zone 2 (medium probability). Proximity to the river poses severe structural planning risks. Furthermore, the plot boundary encroaches directly into the Stodmarsh SSSI (and SPA/SAC/Ramsar), triggering strict ecological impact constraints."
     },
     "parcel-b": {
       id: "parcel-b",
       name: "Proposed Plot B (Gravel Hill)",
       size: "1.1 Hectares",
-      floodRisk: "Moderate/High (Zone 3)",
-      sssiDistance: "Partially in SSSI (Moderate)",
+      floodRisk: "High (Zone 3)",
+      sssiDistance: "Partial Overlap (Moderate Risk)",
       landfillDistance: "Partially in Landfill boundary (moderate Risk Zone)",
       verdict: "CAUTION / REVIEW REQUIRED",
       color: "border-amber-500 bg-amber-50 text-amber-800",
-      details: "Plot partially overlaps the historic municipal landfill boundary and encroaches into Flood Zone 3 (moderate probability of fluvial flooding). Contamination hazards and fluvial flood risks require both a gas/soil migration survey and a site-specific Flood Risk Assessment (FRA)."
+      details: "Plot partially overlaps the historic municipal landfill boundary and encroaches into Flood Zone 3 (high probability of fluvial flooding). Contamination hazards and fluvial flood risks require both a gas/soil migration survey and a site-specific Flood Risk Assessment (FRA)."
     },
     "parcel-c": {
       id: "parcel-c",
@@ -111,7 +111,7 @@ export default function ProjectsSection() {
       landfillDistance: "2.4 km (Negligible)",
       verdict: "PASS / MINIMAL CONSTRAINTS",
       color: "border-emerald-500 bg-emerald-50 text-emerald-800",
-      details: "Plot lies completely outside of the flood zones (negligible risk of flooding). Environmental liabilities are non-existent, with maximum buffer clearances from historic landfills and SSSI units. Highly viable for immediate development."
+      details: "No flood zone, SSSI buffer, or historic landfill constraints identified in screened open layers. Standard site-specific checks (Phase 1 desk study) remain required prior to development."
     }
   };
 
@@ -597,7 +597,12 @@ export default function ProjectsSection() {
             <div className="mt-8 pt-6 border-t border-[#2a473d]/10 text-[10px] text-[#4a6b5d] flex items-center gap-3">
               <ShieldAlert className="w-5 h-5 text-[#bda373] shrink-0" />
               <div>
-                {activeTab === "wave-energy-app" ? (
+                {activeTab === "technical-app" ? (
+                  <>
+                    <span className="block font-bold text-[#1b2421]">Interactive LoD Sensitivity Explorer</span>
+                    <span className="block text-[#1b2421]/60 mt-0.5">Demonstrates how propagating LOD Threshold error shifts Z-score, confidence level, and false-positive risk across thresholds.</span>
+                  </>
+                ) : activeTab === "wave-energy-app" ? (
                   <>
                     <span className="block font-bold text-[#1b2421]">Reproducible Data Pipeline</span>
                     <span className="block text-[#1b2421]/60 mt-0.5">Demonstrates translating a manual dissertation Excel workbook into a clean, auditable Python script with repeatable datum conversion, threshold filtering, and statistical outputs.</span>
@@ -1070,13 +1075,13 @@ export default function ProjectsSection() {
                 <div className="bg-[#fcfbf9] border border-[#2a473d]/15 rounded-xl overflow-hidden shadow-sm">
                   <div className="px-4 py-2.5 border-b border-[#2a473d]/10 flex items-center justify-between gap-2 bg-[#f5f2eb]/60">
                     <span className="text-xs font-bold text-[#2a473d]">
-                      3D Point clouds of Telscombe Cliff Erosion Profile (Sept-Mar).
+                      3D Point clouds of Telscombe Cliff Erosion Profile (Sept 2016 - May 2017).
                     </span>
                   </div>
                   <div className="p-2 bg-white">
                     <img
                       src="https://storage.googleapis.com/my-app-assets-legaldm/CloudCompare1CliffErosion.jpg"
-                      alt="3D Point clouds of Telscombe Cliff Erosion Profile (Sept-Mar)."
+                      alt="3D Point clouds of Telscombe Cliff Erosion Profile (Sept 2016 - May 2017)."
                       referrerPolicy="no-referrer"
                       className="w-full h-auto rounded-lg object-contain block"
                     />
@@ -1378,8 +1383,8 @@ export default function ProjectsSection() {
                     <div>
                       <div className="flex justify-between items-center mb-1.5">
                         <label className="text-xs font-bold text-[#2a473d] uppercase tracking-wide flex items-center gap-1.5">
-                          <TrendingUp className="w-3.5 h-3.5 text-[#bda373]" />
-                          Antecedent Wave Energy (&Omega;<sub>e</sub>)
+                          <TrendingUp className="w-3.5 h-3.5 text-[#bda373] shrink-0" />
+                          <span>Antecedent Wave Energy <span className="whitespace-nowrap">(&Omega;<sub>e</sub>)</span></span>
                         </label>
                         <span className="text-xs font-mono font-bold text-[#2a473d] bg-[#2a473d]/5 px-2 py-0.5 rounded">
                           {waveEnergyInput.toFixed(2)} MJ/m²
@@ -1512,7 +1517,7 @@ export default function ProjectsSection() {
                             : 'border-transparent text-stone-500 hover:text-stone-800'
                         }`}
                       >
-                        Rainfall Effect (Multivariate R²)
+                        Rainfall Sensitivity (Multiple R²)
                       </button>
                       <button
                         onClick={() => setEnergyModelTab("prediction-curve")}
@@ -2132,7 +2137,7 @@ export default function ProjectsSection() {
                       ) : (
                         <>
                           <span className="block font-bold text-[#1b2421]">Spatial Analytics Verification Ledger</span>
-                          <span className="block text-[#1b2421]/75 mt-1">This ledger extracts the granular attributes, grid files, Leica coordinates, and statistical models analyzed in Isabella McInnes&apos;s final GIS thesis and landmark commercial placement records.</span>
+                          <span className="block text-[#1b2421]/75 mt-1">Illustrative UK environmental due diligence summary reflecting commercial RALR workflows from Isabella McInnes&apos;s Landmark Information Group placement.</span>
                         </>
                       )}
                     </div>
@@ -2156,7 +2161,7 @@ export default function ProjectsSection() {
                         <>
                           <div className="bg-white p-4 rounded-lg border border-[#2a473d]/5">
                             <h5 className="font-bold text-[#2a473d] mb-1 uppercase tracking-wider text-[10px]">1. Data Sourcing &amp; Spatial Joins</h5>
-                            <p>Spatial datasets were sourced from Landmark's sovereign historic landfill archives, Environment Agency Open Data, and OS MasterMap. Layers were re-projected to EPSG:27700 (British National Grid) with standard transformations applied to eliminate positional displacement.</p>
+                            <p>Environment Agency Open Data (Historic Landfill Sites, Flood Zones), Natural England designated site boundaries, and Ordnance Survey mapping.</p>
                           </div>
                           <div className="bg-white p-4 rounded-lg border border-[#2a473d]/5">
                             <h5 className="font-bold text-[#2a473d] mb-1 uppercase tracking-wider text-[10px]">2. Risk Classification Framework</h5>

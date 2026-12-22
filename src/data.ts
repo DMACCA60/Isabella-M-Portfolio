@@ -29,9 +29,9 @@ export const PROJECTS: Project[] = [
     subtitle: "Coastal Change & Geomorphic Risk",
     focus: "3D Modelling, Remote Sensing & Geomorphic Risk (Sussex Dissertation)",
     objective: "To quantify winter storm damage and volumetric cliff erosion at Telscombe Cliffs.",
-    tools: ["ArcGIS Pro", "UAV-SfM Photogrammetry", "Python", "DoD Analysis", "Error Propagation"],
-    process: "Processed multi-temporal UAV imagery into 3D point clouds to generate Digital Surface Models (DSMs). Conducted DEM of Difference (DoD) analysis and applied a strict ±Level of Detection (LoD) threshold to filter sensor and terrain noise.",
-    impact: "Proved via statistical lagged linear regression that 67% (R² = 0.67) of cliff erosion variability is linked directly to antecedent winter storm conditions (1-month lag), providing actionable datasets for coastal Shoreline Management Plans (SMPs).",
+    tools: ["ArcGIS Pro", "UAV-SfM Photogrammetry", "Excel", "DoD Analysis", "Error Propagation"],
+    process: "Analysed supervisor-supplied monthly UAV-SfM Digital Surface Models (DSMs) in ArcGIS, conducting DEM of Difference (DoD) analysis and applying a propagated +/- 0.07 m LoD threshold to filter sensor and terrain noise.",
+    impact: "Demonstrated a strong positive correlation (R² = 0.67, p = 0.025) that supports a delayed 1-period geomorphic response to antecedent winter storm conditions (1-month lag), providing actionable datasets for coastal Shoreline Management Plans (SMPs).",
     visualDescription: "An interactive, side-by-side elevation model comparer alongside a simulated Level of Detection noise-filtering dashboard and regression chart."
   },
   {
