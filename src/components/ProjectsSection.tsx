@@ -130,7 +130,9 @@ export default function ProjectsSection() {
         confidence: "52%",
         confidenceExact: "52.05%",
         falsePositive: "48%",
-        falsePositiveExact: "47.95%"
+        falsePositiveExact: "47.95%",
+        tradeOff: "Too loose: below the 0.0707 m propagated survey error, allowing nearly half of unchanged pixels to appear as noise.",
+        tradeOffTone: "bg-amber-50/80 border-amber-200 text-amber-900"
       };
     }
     if (Math.abs(lodThreshold - 0.15) < 0.005) {
@@ -140,7 +142,9 @@ export default function ProjectsSection() {
         confidence: "97%",
         confidenceExact: "96.6%",
         falsePositive: "3%",
-        falsePositiveExact: "3.4%"
+        falsePositiveExact: "3.4%",
+        tradeOff: "High statistical certainty (>95% CI), but erases genuine 7-15 cm monthly undercutting and small block plucking — underestimating total winter loss.",
+        tradeOffTone: "bg-stone-100/90 border-[#2a473d]/15 text-[#1b2421]/85"
       };
     }
     if (Math.abs(lodThreshold - 0.25) < 0.005) {
@@ -150,7 +154,9 @@ export default function ProjectsSection() {
         confidence: "99.96%",
         confidenceExact: "",
         falsePositive: "0.04%",
-        falsePositiveExact: ""
+        falsePositiveExact: "",
+        tradeOff: "Near-zero false positives, but clips almost all gradual chalk retreat, retaining only major episodic collapses.",
+        tradeOffTone: "bg-red-50/75 border-red-200 text-red-900"
       };
     }
     // Default / Optimal: ±0.07 m (Sussex dissertation standard, 1-sigma)
@@ -160,7 +166,9 @@ export default function ProjectsSection() {
       confidence: "68%",
       confidenceExact: "67.8%",
       falsePositive: "32%",
-      falsePositiveExact: "32.2%"
+      falsePositiveExact: "32.2%",
+      tradeOff: "Selected dissertation balance: filters propagated 1-sigma error while preserving genuine 7-15 cm monthly toe abrasion (mean full-winter retreat was approx. 17 cm).",
+      tradeOffTone: "bg-emerald-50/75 border-emerald-200 text-[#2a473d]"
     };
   }, [lodThreshold]);
 
@@ -1102,6 +1110,12 @@ export default function ProjectsSection() {
                       </span>
                       <span className="block text-[9px] text-stone-400 mt-1">Chance unchanged point looks changed</span>
                     </div>
+                  </div>
+
+                  {/* Dynamic Geomorphic Trade-Off Note */}
+                  <div className={`border rounded-xl px-3.5 py-2 text-[11px] leading-snug shadow-sm transition-colors duration-200 ${erosionMetrics.tradeOffTone}`}>
+                    <span className="font-bold uppercase tracking-wider text-[10px] mr-1.5">Geomorphic Trade-Off:</span>
+                    <span>{erosionMetrics.tradeOff}</span>
                   </div>
 
                   {/* Static Dissertation Summary Strip */}
